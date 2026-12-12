@@ -23,267 +23,399 @@
 <meta name="twitter:image" content="https://real-kenneth.github.io/ledgerline/og-image.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: treasurer's worksheet — summary, reconciliation, line-by-line forecast, cash bridge, next-year budget, then an illustrative reserve model */
+/* Layout: a treasurer's workbook in five tabs. Overview answers first; detail and inputs live one click deeper. */
 :root{
-  --bg:#f3f5f4; --surface:#ffffff; --ink:#17231f; --muted:#5b6b65; --line:#d7dfdb;
+  --bg:#f3f5f4; --surface:#ffffff; --sunk:#eef2f0; --ink:#17231f; --muted:#5b6b65; --line:#d7dfdb;
   --accent:#1f6b5a; --accent-soft:#e1efea;
-  --good:#2f7d4f; --warn:#b07a12; --bad:#b4372f;
+  --good:#2f7d4f; --warn:#9a6a0e; --bad:#b4372f;
   --good-bg:#e4f2e9; --warn-bg:#f8eed6; --bad-bg:#f8e1df; --neutral-bg:#e8ecea;
   --s1:#0f8a6c; --s2:#8a5cc2;
   --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
   --body:"Public Sans",ui-sans-serif,system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#111816; --surface:#18221f; --ink:#e4ece8; --muted:#94a59e; --line:#2a3833;
+  --bg:#111816; --surface:#18221f; --sunk:#141d1a; --ink:#e4ece8; --muted:#94a59e; --line:#2a3833;
   --accent:#5fc0a5; --accent-soft:#1d3530;
   --good:#6cc48f; --warn:#e2b04f; --bad:#ef7d74;
   --good-bg:#1b3325; --warn-bg:#3a2f15; --bad-bg:#3d1e1c; --neutral-bg:#24302c; --s1:#2f9e80; --s2:#a07ad8; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#111816; --surface:#18221f; --ink:#e4ece8; --muted:#94a59e; --line:#2a3833;
+  --bg:#111816; --surface:#18221f; --sunk:#141d1a; --ink:#e4ece8; --muted:#94a59e; --line:#2a3833;
   --accent:#5fc0a5; --accent-soft:#1d3530;
   --good:#6cc48f; --warn:#e2b04f; --bad:#ef7d74;
   --good-bg:#1b3325; --warn-bg:#3a2f15; --bad-bg:#3d1e1c; --neutral-bg:#24302c; --s1:#2f9e80; --s2:#a07ad8; color-scheme:dark}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:28px}
-h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
-h1{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.01em}
-h2{font-size:1.2rem} h3{font-size:1rem}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:16px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;font-weight:700}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.01em}
+h2{font-size:1.15rem} h3{font-size:.98rem}
+p{margin:0}
 .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.lede{color:var(--muted);max-width:66ch;margin:6px 0 0}
-.tag{display:inline-flex;gap:6px;align-items:center;font-size:.8rem;padding:3px 10px;border-radius:99px;margin-top:10px}
-.tag.real{background:var(--accent-soft);color:var(--accent)} .tag.demo{background:var(--warn-bg);color:var(--warn)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
-.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
-label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted);font-weight:500}
-label.check{flex-direction:row;align-items:center;gap:8px}
-label.check input{width:auto}
-input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%;box-sizing:border-box}
-input[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
-input::placeholder{color:var(--muted);opacity:.8}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
-.kpi .k{font-size:.78rem;color:var(--muted)}
-.kpi .v{font-family:var(--mono);font-size:1.4rem;font-variant-numeric:tabular-nums}
-.kpi .s{font-size:.8rem;color:var(--muted)}
+.note{font-size:.84rem;color:var(--muted);max-width:72ch}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .pos{color:var(--good)} .neg{color:var(--bad)}
-.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.head>div{min-width:0}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%}
-table.wide{min-width:1240px}
-th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:bottom}
-th.r{text-align:right}
-td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
-td input,td select{padding:5px 7px}
-tr.group td{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding-top:16px;border-bottom:none}
-tr.total td{font-weight:600;border-bottom:2px solid var(--line)}
+
+/* Header and tabs */
+.top{padding-block:24px 14px}
+.top .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px}
+.tag{display:inline-flex;align-items:center;font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:99px}
+.tag.demo{background:var(--warn-bg);color:var(--warn)} .tag.real{background:var(--accent-soft);color:var(--accent)}
+.tabbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font:inherit;font-weight:600;font-size:.92rem;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:12px 12px 10px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab:hover{color:var(--ink)}
+main{padding-block:22px 64px}
+.pane{display:flex;flex-direction:column;gap:20px}
+
+/* Surfaces */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.head>div:not(.seg):not(.legend){min-width:0;display:flex;flex-direction:column;gap:4px;flex:1 1 300px}
+.head>.seg,.head>button,.head>.pill{flex:0 0 auto}
+.head>.legend{flex:0 1 auto;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.two>*{min-width:0}
+.lede{font-size:1.12rem;max-width:68ch}
+.lede b{font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:3px}
+.kpi .k{font-size:.8rem;color:var(--muted)}
+.kpi .v{font-family:var(--mono);font-size:1.4rem;font-variant-numeric:tabular-nums;line-height:1.25}
+.kpi .s{font-size:.8rem;color:var(--muted)}
+
+/* Controls */
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 13px}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+button.link{border:0;background:none;color:var(--accent);padding:0;font-weight:600}
+button.x{border:none;background:none;color:var(--muted);padding:4px 8px}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 9px;width:100%}
+input[type="checkbox"],input[type="range"]{width:auto;padding:0}
+input[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,tr.line:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted);font-weight:500}
+label.check{flex-direction:row;align-items:center;gap:8px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;flex-wrap:nowrap;max-width:100%;overflow-x:auto}
+.seg button{border:0;background:none;border-radius:7px;padding:6px 12px;font-size:.86rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+details>summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details[open]>summary::before{transform:rotate(45deg)}
+details.panel>summary{font-family:var(--display);font-size:1.05rem}
+details .body{margin-top:14px;display:flex;flex-direction:column;gap:14px}
+
+/* Pills, lists */
 .pill{display:inline-block;font-size:.74rem;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
 .pill.good{background:var(--good-bg);color:var(--good)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.neutral{background:var(--neutral-bg);color:var(--muted)}
-.bar{position:relative;height:6px;background:var(--line);border-radius:3px;min-width:80px;margin-top:4px}
-.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
-.bar i.warn{background:var(--warn)} .bar i.bad{background:var(--bad)}
-.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
-.computed{font-family:var(--mono);text-align:right;padding:5px 7px;color:var(--muted)}
-button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px}
-button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
-button.x{border:none;background:none;color:var(--muted);padding:4px 8px;font-size:1.1rem}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.findings{display:flex;flex-direction:column;gap:10px;margin:12px 0 0;padding:0;list-style:none}
-.findings li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:8px;background:var(--bg)}
+.findings{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.findings li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:9px;background:var(--sunk);font-size:.92rem}
 .findings li .pill{margin-top:2px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
-.two>*{min-width:0}
-dl.ledger{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:12px 0 0}
-dl.ledger dt{color:var(--muted)} dl.ledger dd{margin:0;font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
-dl.ledger .sum{border-top:1px solid var(--line);padding-top:8px;color:var(--ink);font-weight:600}
-dl.ledger dd.big{font-size:1.2rem;color:var(--accent);font-weight:500}
-.note{font-size:.82rem;color:var(--muted);max-width:72ch}
-.recon{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
-.recon div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--bg)}
-.recon span:first-child{font-size:.85rem}
-.banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:8px;background:var(--warn-bg);color:var(--ink);font-size:.88rem}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:9px;background:var(--warn-bg);font-size:.88rem;list-style:none}
 .banner b{color:var(--warn)}
-.section-title{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:1px solid var(--line)}
-.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.banner.bad{background:var(--bad-bg)} .banner.bad b{color:var(--bad)}
+.warnlist{display:flex;flex-direction:column;gap:8px;margin:0;padding:0}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.next button{text-align:left;padding:14px 16px;border-radius:12px;display:flex;flex-direction:column;gap:2px}
+.next button b{font-family:var(--display);font-size:1rem}
+.next button span{font-size:.84rem;color:var(--muted)}
+
+/* Tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:bottom}
+th.r,td.r{text-align:right}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num{font-variant-numeric:tabular-nums}
+table.lines{min-width:620px}
+tr.group td{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding-top:18px;border-bottom:none}
+tr.total td{font-weight:600;border-bottom:2px solid var(--line)}
+tr.sub td{color:var(--muted)}
+tr.line{cursor:pointer}
+tr.line:hover td{background:var(--sunk)}
+tr.line[aria-expanded="true"] td{background:var(--accent-soft);border-bottom-color:transparent}
+.chev{display:inline-block;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+tr.line[aria-expanded="true"] .chev{transform:rotate(45deg)}
+tr.detail>td{background:var(--sunk);padding:16px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px}
+@media (max-width:760px){.dgrid{grid-template-columns:1fr}}
+.dform{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dform .full{grid-column:1/-1}
+.months{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.months label{font-size:.72rem}
+.months input{padding:5px 6px;font-size:.82rem;text-align:right;font-family:var(--mono)}
+.computed{font-family:var(--mono);padding:7px 0}
+@media (max-width:560px){.hide-sm{display:none}}
+
+/* Charts */
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
-.chartbox{position:relative;margin-top:10px}
-.chartbox svg{width:100%;height:auto;display:block}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 7px)}
+.legend i.box{height:10px;width:10px;border-radius:2px}
+.chartbox{position:relative}
+.chartbox svg{width:100%;height:auto;display:block;overflow:visible}
 .chartbox text{font-family:var(--mono);font-size:11px;fill:var(--muted)}
-.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.8rem;box-shadow:0 4px 14px rgba(0,0,0,.12);min-width:190px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.8rem;box-shadow:0 4px 14px rgba(0,0,0,.14);min-width:180px;z-index:3}
 .tip .row{display:flex;justify-content:space-between;gap:12px}
 .tip .row span:last-child{font-family:var(--mono)}
 .tip .sw{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
-details summary{cursor:pointer;color:var(--accent);font-weight:500;margin-top:12px}
-details table{min-width:600px;margin-top:8px}
-.warnlist{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.methods{columns:2 320px;column-gap:28px;margin:10px 0 0;padding-left:18px}
+.empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:.88rem;border:1px dashed var(--line);border-radius:10px}
+
+/* Tornado */
+.tornado{display:flex;flex-direction:column;gap:2px;position:relative}
+.trow{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.trow .tl b{display:block;font-size:.9rem;font-weight:600}
+.trow .tl span{font-size:.78rem;color:var(--muted)}
+.track{position:relative;height:28px}
+.track .bar{position:absolute;top:5px;height:18px}
+.track .bar.lo{background:var(--s2)} .track .bar.hi{background:var(--s1)}
+.track .bar.l{border-radius:4px 0 0 4px} .track .bar.r{border-radius:0 4px 4px 0}
+.track .base{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.6}
+.taxis{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:16px}
+.taxis .ticks{position:relative;height:22px}
+.taxis .ticks span{position:absolute;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--muted);top:4px;white-space:nowrap}
+@media (max-width:560px){.trow,.taxis{grid-template-columns:1fr;gap:4px}.taxis>div:first-child{display:none}}
+
+/* Scenario builder */
+.scn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media (max-width:760px){.scn{grid-template-columns:1fr}}
+.sliders{display:flex;flex-direction:column;gap:16px}
+.slider label{flex-direction:row;justify-content:space-between;color:var(--ink);font-size:.88rem}
+.slider output{font-family:var(--mono);color:var(--accent);font-weight:500}
+.slider input[type="range"]{width:100%;accent-color:var(--accent);margin-top:6px}
+.slider .ends{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);font-family:var(--mono)}
+.results{display:flex;flex-direction:column;gap:12px}
+.rcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--sunk)}
+.rcard .k{font-size:.8rem;color:var(--muted)}
+.rcard .v{font-family:var(--mono);font-size:1.3rem;font-variant-numeric:tabular-nums}
+.rcard .s{font-size:.8rem;color:var(--muted)}
+
+/* Upload */
+.drop{border:2px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;background:var(--sunk)}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{font-family:var(--display);font-size:1.05rem}
+.cols{font-size:.84rem}
+.cols td,.cols th{padding:6px 8px}
+.recon{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.recon>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;background:var(--sunk)}
+.recon span:first-child{font-size:.86rem}
+.methods{columns:2 320px;column-gap:28px;margin:0;padding-left:18px}
 .methods li{break-inside:avoid;margin-bottom:8px;font-size:.88rem}
-@media (prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+.status{font-size:.86rem}
+dl.ledger{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:0;align-content:start}
+dl.ledger dt{color:var(--muted)} dl.ledger dd{margin:0;font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+dl.ledger .sum{border-top:1px solid var(--line);padding-top:8px;color:var(--ink);font-weight:600}
+dl.ledger dd.big{font-size:1.2rem;color:var(--accent);font-weight:500}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">Ledgerline · Association budget analyzer</div>
-    <h1>Forecast the year line by line, then see what it means for cash.</h1>
-    <p class="lede">Each budget line gets its own forecast method, because dues collected in January, an insurance premium not yet billed, and a monthly electric bill should not be projected the same way. Ledgerline flags material variances, reconciles to the source workbook, bridges to year-end operating cash, and drafts next year's budget.</p>
-    <span class="tag real" id="caseTag"></span>
-  </header>
+<div class="wrap top">
+  <div class="eyebrow">Ledgerline · Association budget analyzer</div>
+  <h1 id="assocName"></h1>
+  <div class="row"><span class="tag" id="caseTag"></span><span class="note" id="metaLine"></span></div>
+</div>
+<div class="tabbar"><div class="wrap"><nav class="tabs" role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" id="t-overview" aria-controls="p-overview" data-tab="overview">Overview</button>
+  <button class="tab" role="tab" id="t-budget" aria-controls="p-budget" data-tab="budget">Budget</button>
+  <button class="tab" role="tab" id="t-whatif" aria-controls="p-whatif" data-tab="whatif">What-if</button>
+  <button class="tab" role="tab" id="t-reserves" aria-controls="p-reserves" data-tab="reserves">Reserves</button>
+  <button class="tab" role="tab" id="t-data" aria-controls="p-data" data-tab="data">Data &amp; settings</button>
+</nav></div></div>
 
-  <section class="panel setup" aria-label="Association setup">
-    <label for="name">Association<input id="name"></label>
-    <label for="lots">Lots<input id="lots" type="number" min="1" class="num"></label>
-    <label for="asof">Actuals through<input id="asof" type="date"></label>
-    <label for="growth">Cost growth next year (%)<input id="growth" type="number" step="0.1" class="num"></label>
-    <label for="mat">Materiality threshold ($)<input id="mat" type="number" class="num"></label>
-    <label class="check" for="anon" id="anonWrap"><input id="anon" type="checkbox">Hide name on screen</label>
-  </section>
+<main class="wrap">
 
-  <section class="kpis" id="kpis" aria-label="Summary"></section>
+<section class="pane" id="p-overview" role="tabpanel" aria-labelledby="t-overview">
+  <p class="lede" id="lede"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="two">
+    <div class="panel"><div class="head"><div><h2>What needs attention</h2><p class="note">Ranked by dollar impact. Forecasts are estimates, not adopted decisions.</p></div></div><ul class="findings" id="findings"></ul></div>
+    <div class="panel" id="moPanel"><div class="head"><div><h2>Expenses by month</h2><p class="note" id="moNote">Recorded expenses each month against an even share of the annual budget.</p></div><div class="legend" id="moLegend"></div></div><div class="chartbox" id="moChart"></div></div>
+  </div>
+  <div class="next">
+    <button data-go="budget"><b>Budget</b><span>Every line, its forecast, and its monthly trend</span></button>
+    <button data-go="whatif"><b>What-if</b><span>Which assumptions move the results most</span></button>
+    <button data-go="reserves"><b>Reserves</b><span>30-year outlook for major replacements</span></button>
+  </div>
+</section>
 
-  <section class="panel" id="reconPanel">
-    <h2>Agreement with the source records</h2>
-    <p class="note" id="reconIntro"></p>
-    <h3 style="margin-top:14px">Source-data import check</h3>
-    <div class="recon" id="reconSrc"></div>
-    <h3 style="margin-top:14px">Forecast agreement with source estimates</h3>
-    <div class="recon" id="recon"></div>
-    <details><summary>Show line-by-line comparison</summary><div class="scroll" id="reconLines"></div></details>
-  </section>
-
-  <section class="panel">
+<section class="pane" id="p-budget" role="tabpanel" aria-labelledby="t-budget" hidden>
+  <div class="panel">
     <div class="head">
-      <div><h2>Budget, actual, and forecast</h2>
-        <div class="note">"% of budget used" compares year-to-date spending with the full-year budget; the tick marks the share of the year elapsed. Status compares the full-year forecast with the budget, and ignores differences smaller than the materiality threshold.</div></div>
-      <div class="tools"><button id="addExp" class="primary">Add expense line</button><button id="addRev">Add revenue line</button></div>
+      <div><h2>Budget, actual, and forecast</h2><p class="note">Select any line to see how it is forecast, its monthly trend, and to edit it.</p></div>
+      <div class="seg" id="filterSeg"><button data-f="all" aria-pressed="true">All lines</button><button data-f="flag" aria-pressed="false">Needs attention</button></div>
     </div>
-    <div class="scroll"><table class="wide">
-      <thead><tr>
-        <th>Line item</th><th>Forecast method</th><th class="r">2026 budget</th><th class="r">Actual YTD</th><th>% of budget used</th>
-        <th class="r">Full-year forecast</th><th class="r">Forecast vs budget</th><th>Status</th><th class="r">2027 proposed</th><th>Basis / note</th><th></th>
-      </tr></thead>
+    <div class="scroll"><table class="lines">
+      <thead><tr><th>Line item</th><th class="r">Budget</th><th class="r">Actual to date</th><th class="r">Full-year forecast</th><th class="r hide-sm">vs. budget</th><th>Status</th><th aria-label="Details"></th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
-    <div class="tools" style="margin-top:12px"><button id="fillProp">Fill empty 2027 amounts from forecast × cost growth</button><button id="reset">Restore source data</button></div>
-  </section>
+    <div class="tools" style="margin-top:14px"><button id="addExp">Add expense line</button><button id="addRev">Add revenue line</button></div>
+  </div>
+  <div class="panel">
+    <div class="head"><div><h2>Preliminary 2027 budget</h2><p class="note">Totals of each line's 2027 amount. Lines without one use the forecast plus cost growth.</p></div><button id="fillProp">Fill empty 2027 amounts</button></div>
+    <div class="two"><dl class="ledger" id="proposal"></dl><div><h3>Largest changes from the 2026 forecast</h3><ul class="findings" id="changes" style="margin-top:10px"></ul></div></div>
+  </div>
+</section>
 
-  <section class="two">
-    <div class="panel">
-      <h2>Findings for the board</h2>
-      <p class="note">Ranked by dollar impact. Forecasts and proposals are estimates, not adopted decisions.</p>
-      <ul class="findings" id="findings"></ul>
+<section class="pane" id="p-whatif" role="tabpanel" aria-labelledby="t-whatif" hidden>
+  <div class="panel">
+    <div class="head">
+      <div><h2>Which assumptions matter most</h2><p class="note" id="tornadoNote"></p></div>
+      <div class="seg" id="metricSeg"><button data-m="cash" aria-pressed="true">Year-end cash</button><button data-m="surplus" aria-pressed="false">2027 surplus</button><button data-m="reserve" aria-pressed="false">Reserve contribution</button></div>
     </div>
-    <div class="panel">
-      <h2>What the records leave unresolved</h2>
-      <p class="note">The association's records do not include these, so Ledgerline treats each as an editable assumption rather than a fact.</p>
+    <div class="legend" style="margin-bottom:8px"><span><i class="box" style="background:var(--s2)"></i>Lower assumption</span><span><i class="box" style="background:var(--s1)"></i>Higher assumption</span><span><i style="background:var(--ink);width:2px;height:12px"></i>Base case</span></div>
+    <div id="tornado" class="tornado"></div>
+  </div>
+  <div class="panel">
+    <div class="head"><div><h2>Try your own scenario</h2><p class="note">Move the sliders to combine assumptions. Results update as you go.</p></div><button id="resetScn">Reset</button></div>
+    <div class="scn"><div class="sliders" id="sliders"></div><div class="results" id="scnResults"></div></div>
+  </div>
+  <details class="panel" id="cashDetails">
+    <summary>How year-end cash is calculated</summary>
+    <div class="body">
+      <p class="note">An accounting forecast is not a cash forecast. Year-end cash starts from cash on hand and adds or subtracts only what is expected to move through the bank. The records leave several items unresolved, so each is an assumption you can change.</p>
+      <div class="form">
+        <label for="cash">Operating cash on the as-of date, excl. CD ($)<input id="cash" type="number" step="0.01" class="num"></label>
+        <label for="ar">Opening receivables, as reported ($)<input id="ar" type="number" step="0.01" class="num"></label>
+        <label for="revCash">Remaining revenue received in cash (%)<input id="revCash" type="number" class="num"></label>
+        <label for="intCash">Remaining interest into operating cash ($)<input id="intCash" type="number" step="0.01" class="num"></label>
+        <label for="liabCash">Opening liabilities paid in cash ($)<input id="liabCash" type="number" step="0.01" class="num"></label>
+        <label for="refunds">Expected refunds or credits ($)<input id="refunds" type="number" step="0.01" class="num"></label>
+        <label for="xfer">Transfers to reserves ($)<input id="xfer" type="number" class="num"></label>
+        <label for="cd">Reserve / contingency CD ($)<input id="cd" type="number" step="0.01" class="num"></label>
+      </div>
+      <p class="note" id="bridgeContext"></p>
+      <div class="scroll"><table id="bridge" style="min-width:560px"></table></div>
+      <h3>What the records leave unresolved</h3>
       <ul class="findings" id="unresolved"></ul>
     </div>
-  </section>
+  </details>
+</section>
 
-  <section class="panel">
-    <div class="head"><div><h2>Illustrative operating-cash scenarios, December 31</h2>
-      <div class="note">An accounting forecast is not a cash forecast. These scenarios show how the unresolved items above change year-end liquidity. They are sensitivity cases, not predicted outcomes.</div></div></div>
-    <div class="setup">
-      <label for="cash">Operating cash on as-of date, excl. CD ($)<input id="cash" type="number" step="0.01" class="num"></label>
-      <label for="ar">Opening receivables, as reported ($)<input id="ar" type="number" step="0.01" class="num"></label>
-      <label for="revCash">Remaining recognized revenue received in cash (%)<input id="revCash" type="number" class="num"></label>
-      <label for="intCash">Remaining interest received into operating cash ($)<input id="intCash" type="number" step="0.01" class="num"></label>
-      <label for="liabCash">Assumed cash settlement of opening liabilities ($)<input id="liabCash" type="number" step="0.01" class="num"></label>
-      <label for="xfer">Transfers from operating cash to reserves ($)<input id="xfer" type="number" class="num"></label>
-      <label for="refunds">Expected cash refunds or credits ($)<input id="refunds" type="number" step="0.01" class="num"></label>
-      <label for="cd">Reserve / contingency CD ($)<input id="cd" type="number" step="0.01" class="num"></label>
-    </div>
-    <p class="note" id="bridgeContext" style="margin-top:8px"></p>
-    <div class="scroll" style="margin-top:12px"><table id="bridge" style="min-width:620px"></table></div>
-    <p class="note" style="margin-top:12px">Remaining activity = full-year forecast − actual to date. Only the remaining portion of bad-debt expense is removed from payments, because bad debt is an accounting entry, not a cash outflow; collection risk is handled once, through the receivable scenarios. Remaining expenses are assumed to be paid by December 31. If a line's forecast is below what is already recorded, the difference is not treated as cash coming back; enter any expected refund or credit separately. A transfer to reserves lowers operating cash and raises reserve cash by the same amount.</p>
-  </section>
-
-  <section class="panel">
-    <div class="head"><div><h2>Preliminary 2027 budget</h2><div class="note">Totals of the "2027 proposed" column. Blank lines default to forecast × cost growth.</div></div></div>
-    <div class="two">
-      <dl class="ledger" id="proposal"></dl>
-      <div><h3>Largest changes from the 2026 forecast</h3><ul class="findings" id="changes"></ul></div>
-    </div>
-  </section>
-
-  <section class="section-title" id="reserves">
-    <div class="eyebrow">Reserve funding model · 30-year cash flow</div>
-    <h2 style="font-size:1.6rem">Will reserves cover the major replacements?</h2>
-    <p class="lede">A pooled cash-flow model: each component's cost is inflated from its cost-estimate date to the year it is replaced, the balance earns interest, and Ledgerline solves for the smallest year-1 contribution that keeps the balance above your minimum, tested two ways: at each year-end, and at a stress low point where replacements are paid before contributions arrive.</p>
-    <div class="banner"><b>Illustrative scenario.</b><span>The components, balance, contribution, and floor below are sample figures, not this association's records. A real model needs an asset inventory with condition, cost estimates and their dates, and a board-confirmed funding goal.</span></div>
-  </section>
-
-  <section class="panel setup" aria-label="Reserve assumptions">
-    <label for="rStart">Opening reserve balance ($)<input id="rStart" type="number" class="num"></label>
-    <label for="rContrib">Year-1 contribution, entered plan ($)<input id="rContrib" type="number" class="num"></label>
-    <label for="rGrow">Contribution growth per year (%)<input id="rGrow" type="number" step="0.1" class="num"></label>
-    <label for="rRate">Interest earned (%)<input id="rRate" type="number" step="0.1" class="num"></label>
-    <label for="rInfl">Replacement cost growth (%)<input id="rInfl" type="number" step="0.1" class="num"></label>
-    <label for="rFloor">Minimum balance ($)<input id="rFloor" type="number" class="num"></label>
-    <label for="rYear">First projection year<input id="rYear" type="number" class="num"></label>
-    <label for="rCostYear">Cost estimates dated (year)<input id="rCostYear" type="number" class="num"></label>
-    <label for="rValYear">Valuation year (balance and condition date)<input id="rValYear" type="number" class="num"></label>
-    <label for="rBasis">Minimum plan shown in chart<select id="rBasis"><option value="low">Meets replacement-first low points</option><option value="yearend">Meets year-end balances only</option></select></label>
-    <label class="check" for="rIndex"><input id="rIndex" type="checkbox">Grow the minimum with inflation</label>
-  </section>
-
+<section class="pane" id="p-reserves" role="tabpanel" aria-labelledby="t-reserves" hidden>
+  <div class="banner"><b>Illustrative.</b><span>The components, balance, and contribution here are sample figures, not this association's records. A real reserve plan needs an asset inventory, dated cost estimates, and a board-confirmed funding goal.</span></div>
   <ul class="warnlist" id="rWarn"></ul>
-  <section class="kpis" id="rKpis" aria-label="Reserve summary"></section>
-
-  <section class="panel">
-    <div class="head">
-      <div><h2>Projected reserve balance</h2><div class="note">Year-end balances. Dips mark years with major replacements; a balance below zero is an unfunded shortfall, not money available to spend.</div></div>
-      <div class="legend" id="rLegend"></div>
-    </div>
+  <div class="kpis" id="rKpis"></div>
+  <div class="panel">
+    <div class="head"><div><h2>Projected reserve balance</h2><p class="note">Year-end balances over 30 years. Dips are years with major replacements; below zero is an unfunded shortfall.</p></div><div class="legend" id="rLegend"></div></div>
     <div class="chartbox" id="rChart"></div>
-    <details><summary>Show year-by-year table</summary><div class="scroll" id="rTable"></div></details>
-  </section>
-
-  <section class="panel">
-    <div class="head">
-      <div><h2>Reserve components</h2><div class="note">Years used = useful life − (next replacement year − valuation year). Fully funded share = cost at the valuation year × (years used ÷ useful life): what should already be saved if the component wears evenly.</div></div>
-      <div class="tools"><button id="addComp" class="primary">Add component</button></div>
+    <details style="margin-top:12px"><summary>Year-by-year table</summary><div class="scroll" id="rTable" style="margin-top:10px"></div></details>
+  </div>
+  <details class="panel">
+    <summary>Edit reserve assumptions</summary>
+    <div class="body">
+      <div class="form">
+        <label for="rStart">Opening reserve balance ($)<input id="rStart" type="number" class="num"></label>
+        <label for="rContrib">Year-1 contribution, entered plan ($)<input id="rContrib" type="number" class="num"></label>
+        <label for="rGrow">Contribution growth per year (%)<input id="rGrow" type="number" step="0.1" class="num"></label>
+        <label for="rRate">Interest earned (%)<input id="rRate" type="number" step="0.1" class="num"></label>
+        <label for="rInfl">Replacement cost growth (%)<input id="rInfl" type="number" step="0.1" class="num"></label>
+        <label for="rFloor">Minimum balance ($)<input id="rFloor" type="number" class="num"></label>
+        <label for="rYear">First projection year<input id="rYear" type="number" step="1" class="num"></label>
+        <label for="rCostYear">Cost estimates dated (year)<input id="rCostYear" type="number" step="1" class="num"></label>
+        <label for="rValYear">Valuation year<input id="rValYear" type="number" step="1" class="num"></label>
+        <label for="rBasis">Minimum plan in chart<select id="rBasis"><option value="low">Meets replacement-first low points</option><option value="yearend">Meets year-end balances only</option></select></label>
+      </div>
+      <label class="check" for="rIndex"><input id="rIndex" type="checkbox">Grow the minimum balance with inflation</label>
     </div>
-    <div class="scroll"><table style="min-width:760px">
-      <thead><tr><th>Component</th><th class="r">Replacement cost (as estimated)</th><th class="r">Useful life (yrs)</th><th class="r">Next replacement year</th><th class="r">Years used</th><th class="r">Fully funded share</th><th></th></tr></thead>
-      <tbody id="comps"></tbody>
-    </table></div>
-  </section>
+  </details>
+  <details class="panel">
+    <summary>Reserve components</summary>
+    <div class="body">
+      <p class="note">Years used = useful life − (next replacement year − valuation year). Fully funded share = cost at the valuation year × years used ÷ useful life.</p>
+      <div class="scroll"><table style="min-width:720px"><thead><tr><th>Component</th><th class="r">Replacement cost</th><th class="r">Useful life (yrs)</th><th class="r">Next replacement</th><th class="r">Years used</th><th class="r">Fully funded share</th><th></th></tr></thead><tbody id="comps"></tbody></table></div>
+      <div class="tools"><button id="addComp">Add component</button></div>
+    </div>
+  </details>
+</section>
 
-  <section class="panel">
-    <div class="head"><div><h2>Calculation tests</h2><div class="note">These run on synthetic data every time the page loads, so a broken formula shows up here rather than in a board report.</div></div><span class="pill" id="testSummary"></span></div>
-    <div class="scroll"><table style="min-width:640px"><thead><tr><th>Test</th><th>Expected result</th><th>Result</th></tr></thead><tbody id="tests"></tbody></table></div>
-  </section>
-
-  <section class="panel">
-    <h2>Methods and assumptions</h2>
-    <ul class="methods">
-      <li><b>Forecast methods.</b> Run rate: actual ÷ share of year elapsed. Full-year amount recognized: the year's revenue or expense is already on the books, so the forecast equals the actual (this says nothing about whether the cash has been collected). Scheduled payment and estimate: an entered full-year amount, with the reason in the note column.</li>
-      <li><b>Share of year elapsed</b> is computed from the actual cutoff date (<span id="elapsedEx"></span>), not from month-end.</li>
-      <li><b>Two different measures.</b> "% of budget used" compares spending to date with the full-year budget. "Forecast vs budget" compares the expected full-year total with the budget.</li>
+<section class="pane" id="p-data" role="tabpanel" aria-labelledby="t-data" hidden>
+  <div class="panel">
+    <div class="head"><div><h2>Load a budget spreadsheet</h2><p class="note">Upload an Excel (.xlsx, .xls) or CSV file to analyze another association's numbers. The file is read in your browser and never uploaded anywhere.</p></div></div>
+    <div class="drop" id="drop">
+      <b>Drop a spreadsheet here</b>
+      <span class="note">or</span>
+      <div class="tools" style="justify-content:center"><button class="primary" id="pickFile">Choose a file</button><button id="getTemplate">Download a template</button><button id="reset">Restore sample data</button></div>
+      <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+    </div>
+    <p class="status" id="upMsg" role="status" style="margin-top:10px"></p>
+    <details style="margin-top:10px"><summary>What the spreadsheet should contain</summary>
+      <div class="body">
+        <p class="note">One row per budget line, with a header row. Column names can vary; Ledgerline matches them by meaning. Rows named "Total" are skipped, and a row containing only "Revenue" or "Expenses" sets the type for the rows below it.</p>
+        <div class="scroll"><table class="cols"><thead><tr><th>Column</th><th>Required</th><th>What goes in it</th></tr></thead><tbody>
+          <tr><td>Line item</td><td>Yes</td><td>Name of the budget line</td></tr>
+          <tr><td>Type</td><td>No</td><td>Revenue or Expense (or use section rows)</td></tr>
+          <tr><td>Budget</td><td>Yes</td><td>This year's annual budget</td></tr>
+          <tr><td>Jan … Dec</td><td>One of these two</td><td>Actuals by month; leave future months blank</td></tr>
+          <tr><td>Actual to date</td><td>One of these two</td><td>Year-to-date actual, if you don't have months</td></tr>
+          <tr><td>Forecast method</td><td>No</td><td>Run rate, Full year recognized, Scheduled, or Estimate</td></tr>
+          <tr><td>Full-year forecast</td><td>No</td><td>Your full-year estimate</td></tr>
+          <tr><td>2027 proposed</td><td>No</td><td>Next year's proposed amount</td></tr>
+          <tr><td>Note</td><td>No</td><td>The basis for an estimate</td></tr>
+        </tbody></table></div>
+      </div>
+    </details>
+  </div>
+  <div class="panel">
+    <div class="head"><div><h2>Settings</h2></div></div>
+    <div class="form">
+      <label for="name">Association<input id="name"></label>
+      <label for="lots">Lots<input id="lots" type="number" min="1" class="num"></label>
+      <label for="asof">Actuals through<input id="asof" type="date"></label>
+      <label for="growth">Cost growth next year (%)<input id="growth" type="number" step="0.1" class="num"></label>
+      <label for="mat">Materiality threshold ($)<input id="mat" type="number" class="num"></label>
+    </div>
+    <label class="check" for="anon" id="anonWrap" style="margin-top:12px"><input id="anon" type="checkbox">Hide name on screen</label>
+  </div>
+  <div class="panel">
+    <div class="head"><div><h2>Agreement with the source</h2><p class="note" id="reconIntro"></p></div></div>
+    <h3>Source-data check</h3>
+    <div class="recon" id="reconSrc" style="margin-top:10px"></div>
+    <h3 style="margin-top:16px">Forecast agreement with source estimates</h3>
+    <div class="recon" id="recon" style="margin-top:10px"></div>
+    <details style="margin-top:12px"><summary>Line-by-line comparison</summary><div class="scroll" id="reconLines" style="margin-top:10px"></div></details>
+  </div>
+  <div class="panel">
+    <div class="head"><div><h2>Calculation tests</h2><p class="note">These run on synthetic data each time the page loads, so a broken formula shows up here.</p></div><span class="pill" id="testSummary"></span></div>
+    <div class="scroll"><table style="min-width:600px"><thead><tr><th>Test</th><th>Expected result</th><th>Result</th></tr></thead><tbody id="tests"></tbody></table></div>
+  </div>
+  <details class="panel">
+    <summary>Methods and assumptions</summary>
+    <div class="body"><ul class="methods">
+      <li><b>Forecast methods.</b> Run rate: actual ÷ share of year elapsed. Full-year amount recognized: the year is already on the books, so the forecast equals the actual (this says nothing about whether cash was collected). Scheduled payment and estimate: an entered full-year amount, with the reason in the note.</li>
+      <li><b>Share of year elapsed</b> is computed from the actuals cutoff date (<span id="elapsedEx"></span>), not from month-end.</li>
+      <li><b>Monthly actuals.</b> When a line has monthly figures, its actual to date is their sum. The trend chart compares the running total with an even share of the annual budget, which is a reference line, not a seasonal budget.</li>
       <li><b>Status thresholds</b> (5% watch, 15% over, plus the dollar materiality threshold) are configurable management screens, not industry standards.</li>
-      <li><b>Unbudgeted lines</b> (budget of zero with activity) are flagged as unbudgeted rather than divided by zero. Assessment discounts are contra-revenue: they reduce revenue, are shown as not separately budgeted, and never receive a favorable flag.</li>
-      <li><b>Cash scenarios.</b> Accounting forecasts become cash only through stated assumptions: the share of remaining revenue received, interest deposited to operating accounts, receivables collected (0%, 50%, 100%), liabilities settled, and transfers to reserves. Each result is shown beside its assumptions.</li>
-      <li><b>Reserve timing.</b> Costs are inflated from the cost-estimate year to the replacement year. Component age comes from the separate valuation year, so updating a quote does not change how worn an asset is. Year-1 contributions are the entered amount; growth starts in year 2. Interest is earned on the opening balance each year, which can overstate interest when a large replacement happens early in a year.</li>
-      <li><b>Minimum contributions</b> are threshold-funding results, not full funding. Ledgerline reports two: the smallest year-1 contribution meeting every year-end balance, and the smallest meeting a replacement-first low point (the year's replacements paid from the opening balance before contributions and interest arrive). The low point is a timing stress test, separate from the annual interest approximation.</li>
-      <li><b>Source checks</b> compare every line's budget and actual against an unchangeable copy of the source data, keyed by stable line IDs (not general-ledger account numbers). All agreement checks use one tolerance: amounts agree when they differ by less than one cent.</li>
-      <li><b>Input validation.</b> Percentages are limited to 0–100. Calendar years and useful lives must be whole numbers (lives at least 1); an invalid entry is outlined and blocks the reserve calculation until fixed, so no replacement is ever silently dropped.</li>
-      <li><b>Percent-funded bands</b> (under 30% weak, 30% to under 70% fair, 70% and above strong) follow common practitioner guidelines. They are not a CAI-mandated grade, and 70% is not fully funded.</li>
-    </ul>
-  </section>
-</div>
+      <li><b>Unbudgeted lines</b> are flagged rather than divided by zero. Assessment discounts are contra-revenue: they reduce revenue and never get a favorable flag.</li>
+      <li><b>Cash.</b> Accounting forecasts become cash only through stated assumptions: remaining revenue received, interest deposited to operating accounts, receivables collected, liabilities settled, refunds, and transfers. Only the remaining portion of bad-debt expense is removed from payments, and a forecast below the recorded amount is never treated as a refund.</li>
+      <li><b>Sensitivity analysis.</b> Each bar changes one assumption across a stated range while holding the rest at the base case. The scenario sliders combine changes. Ranges are illustrative choices, not probabilities.</li>
+      <li><b>Reserve timing.</b> Costs are inflated from the cost-estimate year to the replacement year; component age comes from the valuation year. Interest is earned on the opening balance each year, an approximation.</li>
+      <li><b>Minimum contributions</b> are threshold-funding results, not full funding: the smallest year-1 contribution meeting every year-end balance, and the smallest meeting a replacement-first low point.</li>
+      <li><b>Percent-funded bands</b> (under 30% weak, 30% to under 70% fair, 70% and above strong) follow common practitioner guidelines, not a CAI-mandated grade.</li>
+      <li><b>Uploads</b> are read in the browser. The uploaded file becomes the source that the agreement checks compare against.</li>
+    </ul></div>
+  </details>
+</section>
 
+</main>
+<div class="tip" id="tip" hidden></div>
 <script>
 const DEMO=true;
-const KEY="ledgerline-demo-v1";
+const KEY="ledgerline-demo-v2";
 const SOURCE_LABEL="the demo's fictional source records";
-const CASE_TAG="Public demo with entirely fictional data. The association, its records, and every figure here are invented to show how the analysis works.";
+const CASE_TAG="Fictional demo data";
+const CASE_NOTE="Pecan Hollow POA and every figure here are invented to show how the analysis works.";
 const WORKBOOK=null; // demo totals are computed from the fictional source
-const REPORTED={name:"Pecan Hollow POA (fictional)",lots:380,asof:"2026-06-27",cash:96415.6,ar:13284.1,liab:1750,cd:94302.85};
+const REPORTED={name:"Pecan Hollow POA",lots:380,asof:"2026-06-27",cash:96415.6,ar:13284.1,liab:1750,cd:94302.85};
 const UNRESOLVED=[
  ["Receivables",`No aging report or collection history, and no indication whether the ${"$"}13,284.10 is gross or net of an allowance.`],
  ["Liabilities",`The ${"$"}1,750 of current liabilities has no breakdown, so its cash settlement timing is unknown.`],
@@ -315,17 +447,53 @@ const SRC_LINES=[
  ["E18","General and entrance repairs","exp",4200,2066.9,"est",3900,5000,"Prior-year spike treated as unusual"],
  ["E19","Electric","exp",4300,1946.75,"est",3950,4150,""],
  ["E20","Water","exp",850,351.6,"est",720,780,""]];
+// Fictional month-by-month pattern (January to June) for each line's year-to-date actual.
+const MONTHLY_WEIGHTS={
+ R01:[1,0,0,0,0,0], R02:[1,0,0,0,0,0], R03:[0,0,.35,.3,.2,.15], R04:[.1,.2,.15,.25,.1,.2], R05:[1,1,1,1,1,1],
+ E01:[0,0,.5,0,0,.5], E02:[0,0,.5,.5,0,0], E03:[1,0,0,0,0,0], E04:[0,0,0,1,0,0],
+ E09:[.13,.14,.16,.17,.19,.21], E10:[.4,0,.1,.2,.1,.2], E11:[.5,0,0,.5,0,0], E12:[.2,.15,.15,.2,.15,.15],
+ E13:[0,.15,0,.25,.1,.5], E14:[0,.3,.2,.2,.3,0], E15:[.05,.05,.15,.2,.25,.3], E17:[0,0,.2,.3,.25,.25],
+ E18:[.1,.05,.35,.1,.3,.1], E19:[.17,.15,.14,.15,.18,.21], E20:[.12,.12,.15,.17,.2,.24]};
+const REPORTED_MONTHS=6;
 
-/* ---------- Source data (immutable) and defaults ---------- */
+/* ================= Helpers ================= */
 const METHODS={run:"Run rate",full:"Full-year amount recognized",sched:"Scheduled payment",est:"Estimate"};
-const TOL=0.005; // one tolerance everywhere: amounts agree when they differ by less than one cent
+const METHOD_HELP={run:"Projects the full year from spending so far at the same pace.",full:"The whole year is already on the books, so the forecast equals the actual.",sched:"A known payment still to come. Enter the full-year amount.",est:"Your own full-year estimate. Explain it in the note."};
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const TOL=0.005; // amounts agree when they differ by less than one cent
 const agree=(a,b)=>Math.abs(a-b)<TOL;
+const r2=v=>Math.round(v*100)/100;
+const $=id=>document.getElementById(id);
+const fmt=(v,c)=>{v=+v||0;const a=Math.abs(v);const s=a.toLocaleString("en-US",{minimumFractionDigits:c?2:0,maximumFractionDigits:c?2:0});return (v<0?"−$":"$")+s};
+const sgn=v=>(v>0?"+":"")+fmt(v);
+const pct=v=>(v*100).toFixed(0)+"%";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=v=>v===""||v===null||v===undefined?null:(isFinite(+v)?+v:null);
+const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 function deepFreeze(o){Object.values(o).forEach(v=>{if(v&&typeof v==="object")deepFreeze(v)});return Object.freeze(o)}
-const SOURCE=deepFreeze(SRC_LINES.map(([id,n,t,b,a,m,f,p,note,extra])=>Object.assign({id,n,t,b,a,m,f,p,note},extra||{})));
+function withState(st,fn){const k=S;S=st;try{return fn()}finally{S=k}}
+
+/* Split a year-to-date total across reported months by weights, to the cent. */
+function spread(total,w,months){
+  const ws=w.slice(0,months),sum=ws.reduce((a,b)=>a+b,0)||1,out=[];let acc=0;
+  ws.forEach((x,i)=>{const v=i===ws.length-1?r2(total-acc):r2(total*x/sum);acc=r2(acc+v);out.push(v)});
+  while(out.length<12)out.push(null);return out;
+}
+const mkLine=([id,n,t,b,a,m,f,p,note,extra])=>{
+  const l=Object.assign({id,n,t,b,a,m,f,p,note},extra||{});
+  if(REPORTED_MONTHS>0)l.mo=spread(+a,MONTHLY_WEIGHTS[id]||[1,1,1,1,1,1,1,1,1,1,1,1],REPORTED_MONTHS);
+  return l;
+};
+function syncA(l){if(Array.isArray(l.mo))l.a=r2(l.mo.reduce((s,v)=>s+(num(v)||0),0))}
+const snap=lines=>lines.map(l=>({id:l.id,n:l.n,t:l.t,b:+l.b,a:+l.a,m:l.m,f:l.f,p:l.p}));
+
+/* ================= State ================= */
+const SRC=deepFreeze(SRC_LINES.map(mkLine));
+function totalsOf(lines){return withState({...CASE,lines:structuredClone(lines)},()=>{const T=totals();return{ytdInc:T.rA,ytdExp:T.eA,inc:T.rF,exp:T.eF,pInc:T.rP,pExp:T.eP,count:lines.length}})}
 const CASE={
   name:REPORTED.name,lots:REPORTED.lots,asof:REPORTED.asof,growth:3.5,mat:250,
   cash:REPORTED.cash,ar:REPORTED.ar,revCash:100,intCash:0,liabCash:REPORTED.liab,refunds:0,xfer:0,cd:REPORTED.cd,anon:false,
-  lines:SOURCE.map(l=>({...l})),
+  lines:SRC.map(l=>structuredClone(l)),source:snap(SRC),sourceName:null,expected:WORKBOOK,
   res:{start:92000,contrib:15000,grow:3,rate:2.5,infl:3.5,floor:25000,index:false,year:2027,costYear:2026,valYear:2027,basis:"low",comps:[
    {n:"Road and parking seal coat",c:18000,l:5,next:2027},
    {n:"Pool pumps and filters",c:22000,l:10,next:2028},
@@ -338,23 +506,17 @@ const CASE={
   ]}
 };
 let S;
-function load(){try{const j=localStorage.getItem(KEY);if(j){const s=JSON.parse(j);if(s&&Array.isArray(s.lines)&&s.res)return s}}catch(e){}return structuredClone(CASE)}
+const UI={tab:"overview",filter:"all",open:null,metric:"cash"};
+function load(){try{const j=localStorage.getItem(KEY);if(j){const s=JSON.parse(j);if(s&&Array.isArray(s.lines)&&s.res&&Array.isArray(s.source))return s}}catch(e){}return fresh()}
+function fresh(){const s=structuredClone(CASE);if(!s.expected)s.expected=totalsOf(s.lines);return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const $=id=>document.getElementById(id);
-const fmt=(v,c)=>{v=+v||0;const a=Math.abs(v);const s=a.toLocaleString("en-US",{minimumFractionDigits:c?2:0,maximumFractionDigits:c?2:0});return (v<0?"−$":"$")+s};
-const sgn=v=>(v>0?"+":"")+fmt(v);
-const pct=v=>(v*100).toFixed(0)+"%";
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const num=v=>v===""||v===null||v===undefined?null:(isFinite(+v)?+v:null);
-const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
-function withState(st,fn){const k=S;S=st;try{return fn()}finally{S=k}}
 
-/* ---------- Operating forecast ---------- */
+/* ================= Operating forecast ================= */
 function elapsed(){const d=new Date(S.asof+"T12:00:00");if(isNaN(d))return .5;const y0=new Date(d.getFullYear(),0,1),y1=new Date(d.getFullYear()+1,0,1);return clamp((Math.floor((d-y0)/864e5)+1)/Math.round((y1-y0)/864e5),.001,1)}
+function monthsReported(){const d=new Date(S.asof+"T12:00:00");return isNaN(d)?12:d.getMonth()+1}
 function forecast(l){if(l.m==="run")return l.a/elapsed();if(l.m==="full")return +l.a;return num(l.f)??+l.a}
 function proposed(l){const p=num(l.p);if(p!==null)return p;const g=l.t==="exp"?1+S.growth/100:1;return Math.round(forecast(l)*g)}
 const belowRecorded=l=>!l.contra&&forecast(l)<l.a-TOL&&l.a>0;
-
 function status(l){
   const F=forecast(l),B=+l.b,M=+S.mat,d=F-B;
   if(l.contra)return{st:"neutral",label:B?"Contra-revenue":"Not separately budgeted",d};
@@ -374,160 +536,39 @@ function status(l){
   if(d>M)return{st:"good",label:"Above budget",d};
   return{st:"good",label:"On track",d};
 }
+const flagged=l=>["bad","warn"].includes(status(l).st)||(l.contra&&Math.abs(forecast(l))>S.mat);
 function totals(){const T={rB:0,rA:0,rF:0,rP:0,eB:0,eA:0,eF:0,eP:0,intP:0};
   S.lines.forEach(l=>{const k=l.t==="rev"?"r":"e";T[k+"B"]+=+l.b;T[k+"A"]+=+l.a;T[k+"F"]+=forecast(l);T[k+"P"]+=proposed(l);if(l.interest)T.intP+=proposed(l)});return T}
-const EXPECTED=WORKBOOK||withState(structuredClone(CASE),()=>{const T=totals();return{ytdInc:T.rA,ytdExp:T.eA,inc:T.rF,exp:T.eF,pInc:T.rP,pExp:T.eP,count:SOURCE.length}});
 
-/* ---------- Setup ---------- */
-const SETUP=["name","lots","asof","growth","mat","cash","ar","revCash","intCash","liabCash","refunds","xfer","cd"];
-const PCTS=["revCash"];
-function caseTag(){const t=$("caseTag");t.className="tag "+(DEMO?"demo":"real");t.textContent=(S.anon?"Name hidden on screen only. ":"")+CASE_TAG;
-  const n=$("name");n.disabled=!!S.anon;if(S.anon)n.value="Name hidden";else if(document.activeElement!==n)n.value=S.name}
-function renderSetup(){SETUP.forEach(id=>$(id).value=S[id]);$("anon").checked=!!S.anon;$("anonWrap").hidden=DEMO;caseTag()}
-function renderStatic(){
-  $("reconIntro").textContent=`Two separate checks against ${SOURCE_LABEL}. The import check compares every line's budget and actual with an unchangeable copy of the source. Forecast agreement compares forecasts and proposals with the source's estimates; because those estimates were imported, agreement is an import check, not evidence that the forecasts are accurate.`;
-  $("unresolved").innerHTML=UNRESOLVED.map(([k,t])=>`<li><span class="pill neutral">${k}</span><span>${t}</span></li>`).join("");
-  const d=new Date(S.asof+"T12:00:00");$("elapsedEx").textContent=isNaN(d)?"":`${d.toLocaleDateString("en-US",{month:"long",day:"numeric"})} is ${(elapsed()*100).toFixed(1)}% of the year`;
-}
-
-/* ---------- Line table ---------- */
-function rowHTML(l,i){
-  const s=status(l),F=forecast(l),used=l.b?l.a/l.b:null,f=elapsed();
-  const w=used===null?0:clamp(used,0,1.5)/1.5*100,tick=f/1.5*100;
-  const fcell=(l.m==="run"||l.m==="full")?`<div class="computed">${fmt(F)}</div>`:`<input id="f${i}" data-k="f" type="number" class="num" value="${num(l.f)??""}" aria-label="Full-year forecast">`;
-  const ratio=l.b?` (${(F/l.b-1)>=0?"+":""}${Math.round((F/l.b-1)*100)}%)`:"";
-  const vcls=s.st==="neutral"?"":l.t==="exp"?(s.d>0?"neg":"pos"):(s.d<0?"neg":"pos");
-  return `<tr data-i="${i}">
-   <td style="min-width:210px"><input id="n${i}" data-k="n" value="${esc(l.n)}" aria-label="Line item name"></td>
-   <td style="width:150px"><select id="m${i}" data-k="m" aria-label="Forecast method">${Object.entries(METHODS).map(([k,v])=>`<option value="${k}"${l.m===k?" selected":""}>${v}</option>`).join("")}</select></td>
-   <td style="width:105px"><input id="b${i}" data-k="b" type="number" class="num" value="${l.b}" aria-label="2026 budget"></td>
-   <td style="width:115px"><input id="a${i}" data-k="a" type="number" step="0.01" class="num" value="${l.a}" aria-label="Actual year to date"></td>
-   <td style="width:110px">${used===null?'<span class="note">No budget</span>':`<span class="num" style="font-size:.8rem">${pct(used)}</span><div class="bar"><i class="${used>1&&l.t==="exp"?"bad":s.st==="warn"?"warn":""}" style="width:${w}%"></i><b style="left:${tick}%"></b></div>`}</td>
-   <td style="width:115px">${fcell}</td>
-   <td class="num ${vcls}" style="white-space:nowrap">${sgn(Math.round(s.d))}<span class="note">${ratio}</span></td>
-   <td><span class="pill ${s.st}">${s.label}</span></td>
-   <td style="width:110px"><input id="p${i}" data-k="p" type="number" class="num" value="${num(l.p)??""}" placeholder="${proposed({...l,p:null})}" aria-label="2027 proposed"></td>
-   <td style="min-width:200px"><input id="o${i}" data-k="note" value="${esc(l.note)}" aria-label="Basis or note"></td>
-   <td><button class="x" data-del="${i}" aria-label="Remove ${esc(l.n)}">×</button></td></tr>`;
-}
-function renderRows(){
-  const T=totals();let h="";
-  const tot=(lab,B,A,F,P,sub)=>`<tr class="total"${sub?' style="font-weight:500"':""}><td${sub?' style="padding-left:14px"':""}>${lab}</td><td></td><td class="num">${fmt(B)}</td><td class="num">${fmt(A,1)}</td><td></td><td class="num">${fmt(F)}</td><td class="num">${sgn(Math.round(F-B))}</td><td></td><td class="num">${fmt(P)}</td><td colspan="2"></td></tr>`;
-  [["rev","Revenue"],["exp","Expenses"]].forEach(([t,lab])=>{
-    h+=`<tr class="group"><td colspan="11">${lab}</td></tr>`;
-    S.lines.forEach((l,i)=>{if(l.t!==t)return;h+=rowHTML(l,i);
-      if(l.contra){const g=S.lines.filter(x=>x.assess||x.contra);h+=tot("Net assessment revenue",g.reduce((s,x)=>s+ +x.b,0),g.reduce((s,x)=>s+ +x.a,0),g.reduce((s,x)=>s+forecast(x),0),g.reduce((s,x)=>s+proposed(x),0),1)}});
-    const k=t==="rev"?"r":"e";h+=tot("Total "+lab.toLowerCase(),T[k+"B"],T[k+"A"],T[k+"F"],T[k+"P"]);
-  });
-  $("rows").innerHTML=h;
-}
-
-/* ---------- Summary, reconciliation, findings ---------- */
-function renderKpis(){
-  const T=totals(),net=T.rF-T.eF,bud=T.rB-T.eB;
-  const flagged=S.lines.filter(l=>["bad","warn"].includes(status(l).st)).length;
-  const lo=bridge(0),hi=bridge(1);
-  $("kpis").innerHTML=`
-   <div class="kpi"><span class="k">Forecast income less expenses</span><span class="v ${net<0?"neg":"pos"}">${fmt(net)}</span><span class="s">Budget ${fmt(bud)} · ${sgn(Math.round(net-bud))} vs budget · accounting basis, not cash</span></div>
-   <div class="kpi"><span class="k">Forecast expenses</span><span class="v">${fmt(T.eF)}</span><span class="s">${T.eB?pct(T.eF/T.eB):"—"} of ${fmt(T.eB)} budget</span></div>
-   <div class="kpi"><span class="k">Illustrative operating cash, Dec 31</span><span class="v" style="font-size:1.15rem">${fmt(lo.end)} – ${fmt(hi.end)}</span><span class="s">0% to 100% of opening receivables collected; other assumptions as set in the cash scenarios</span></div>
-   <div class="kpi"><span class="k">Lines needing attention</span><span class="v ${flagged?"neg":"pos"}">${flagged}</span><span class="s">${(elapsed()*100).toFixed(1)}% of the year elapsed at ${S.asof}</span></div>`;
-}
-function reconcile(){
-  const byId=new Map(S.lines.filter(l=>l.id).map(l=>[l.id,l]));
-  const missing=SOURCE.filter(s=>!byId.has(s.id));
-  const added=S.lines.filter(l=>!l.id||!SOURCE.some(s=>s.id===l.id));
-  const changed=[];
-  SOURCE.forEach(s=>{const l=byId.get(s.id);if(!l)return;const f=[];if(!agree(+l.b,s.b))f.push(`budget ${fmt(s.b)} → ${fmt(l.b)}`);if(!agree(+l.a,s.a))f.push(`actual ${fmt(s.a,1)} → ${fmt(l.a,1)}`);if(f.length)changed.push({s,f})});
-  return{missing,added,changed};
-}
-function renderRecon(){
-  const T=totals(),R=reconcile();
-  const card=(k,a,b,c)=>{const ok=agree(a,b);return `<div><span>${k}<br><span class="note num" style="text-align:left">${fmt(a,c)} vs ${fmt(b,c)}</span></span><span class="pill ${ok?"good":"warn"}">${ok?"Agrees":"Differs by "+fmt(a-b,c)}</span></div>`};
-  const lineOk=!R.missing.length&&!R.added.length&&!R.changed.length;
-  $("reconSrc").innerHTML=card("Actual income YTD",T.rA,EXPECTED.ytdInc,1)+card("Actual expenses YTD",T.eA,EXPECTED.ytdExp,1)+
-    `<div><span>Line-by-line budgets and actuals<br><span class="note" style="text-align:left">${SOURCE.length} source lines · ${R.changed.length} changed · ${R.missing.length} missing · ${R.added.length} added</span></span><span class="pill ${lineOk?"good":"warn"}">${lineOk?"Agrees":"Differs"}</span></div>`+
-    (lineOk?"":`<div style="grid-column:1/-1;display:block"><span class="note" style="max-width:none">${[...R.changed.map(c=>`<b>${c.s.id} ${esc(c.s.n)}</b>: ${c.f.join("; ")}`),...R.missing.map(s=>`<b>${s.id} ${esc(s.n)}</b>: missing`),...R.added.map(l=>`<b>${esc(l.n)}</b>: not in source`)].join("<br>")}</span></div>`);
-  $("recon").innerHTML=card("2026 forecast income",T.rF,EXPECTED.inc)+card("2026 forecast expenses",T.eF,EXPECTED.exp)+card("2027 proposed income",T.rP,EXPECTED.pInc)+card("2027 proposed expenses",T.eP,EXPECTED.pExp);
-  const byId=new Map(S.lines.filter(l=>l.id).map(l=>[l.id,l]));
-  let diffs=0;
-  const rows=SOURCE.map(s=>{const l=byId.get(s.id);if(!l){diffs++;return `<tr><td>${s.id}</td><td>${esc(s.n)}</td><td class="num">${fmt(s.f)}</td><td class="num">—</td><td class="num">${fmt(s.p)}</td><td class="num">—</td><td><span class="pill warn">Missing</span></td></tr>`}
-    const F=forecast(l),P=proposed(l),ok=agree(F,s.f)&&agree(P,s.p);if(!ok)diffs++;
-    return `<tr><td>${s.id}</td><td>${esc(s.n)}</td><td class="num">${fmt(s.f)}</td><td class="num">${fmt(F)}</td><td class="num">${fmt(s.p)}</td><td class="num">${fmt(P)}</td><td><span class="pill ${ok?"good":"warn"}">${ok?"Agrees":"Differs"}</span></td></tr>`}).join("");
-  $("reconLines").innerHTML=`<p class="note">${diffs?diffs+" line(s) differ from the source estimates because a method, amount, or line was changed.":"Every line agrees with the source's forecast and proposal."}</p><table><thead><tr><th>ID</th><th>Line item</th><th class="r">Source forecast</th><th class="r">Ledgerline forecast</th><th class="r">Source 2027</th><th class="r">Ledgerline 2027</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
-function renderFindings(){
-  const M=+S.mat,items=[];
-  const netA=()=>S.lines.filter(x=>x.assess||x.contra).reduce((a,x)=>a+forecast(x),0);
-  S.lines.forEach(l=>{const s=status(l),F=forecast(l);
-    if(l.contra){if(Math.abs(F)>M)items.push({w:Math.abs(F)+5e5,st:"warn",lab:"Not separately budgeted",t:`<b>${esc(l.n)}</b> reduce assessment revenue by ${fmt(-F)} for the year. The budget showed only gross assessments, so net assessment revenue is ${fmt(netA())}, not the ${fmt(S.lines.filter(x=>x.assess).reduce((a,x)=>a+ +x.b,0))} budgeted. Budget discounts as their own line in 2027.`});return}
-    if(s.label==="Forecast below recorded"){items.push({w:1e6+1,st:"warn",lab:"Needs explanation",t:`<b>${esc(l.n)}</b> has a full-year forecast of ${fmt(F)}, below the ${fmt(l.a,1)} already recorded. Explain the reversal or credit; the cash scenarios do not treat it as money coming back unless a refund is entered.`});return}
-    if(l.t==="exp"&&l.b>0&&l.a>l.b&&l.a-l.b>M/5)items.push({w:Math.abs(F-l.b)+1e6,st:"bad",lab:"Over budget",t:`<b>${esc(l.n)}</b>: spending to date (${fmt(l.a,1)}) already exceeds the full-year budget of ${fmt(l.b)} by ${((l.a/l.b-1)*100).toFixed(1)}%. The full-year forecast is ${fmt(F)}, ${pct(F/l.b-1)} above budget.${proposed(l)>l.b?` The 2027 proposal raises the allowance to ${fmt(proposed(l))}.`:""}`});
-    else if(s.label==="Unbudgeted")items.push({w:F,st:"warn",lab:"Unbudgeted",t:`<b>${esc(l.n)}</b> had no budget but is forecast at ${fmt(F)} for the year. Consider budgeting it explicitly in 2027.`});
-    else if(s.label==="Not budgeted"&&Math.abs(F)>M)items.push({w:Math.abs(F),st:"neutral",lab:"Not budgeted",t:`<b>${esc(l.n)}</b> was not in the 2026 budget and is forecast at ${fmt(F)}, income the budget did not count on.`});
-    else if(["bad","warn"].includes(s.st))items.push({w:Math.abs(s.d),st:s.st,lab:s.label,t:`<b>${esc(l.n)}</b> is forecast at ${fmt(F)} against a ${fmt(l.b)} budget (${sgn(Math.round(s.d))}).${l.note?" "+esc(l.note)+".":""}`});
-    else if(s.label==="Under budget"&&Math.abs(s.d)>M*4)items.push({w:Math.abs(s.d)*.5,st:"good",lab:"Under budget",t:`<b>${esc(l.n)}</b> is forecast ${fmt(-s.d)} under its ${fmt(l.b)} budget. Confirm whether spending is timing-related before treating it as savings.`});
-  });
-  items.sort((a,b)=>b.w-a.w);
-  $("findings").innerHTML=(items.length?items.slice(0,8):[{st:"good",lab:"On track",t:"No line differs from its budget by more than the materiality threshold."}]).map(x=>`<li><span class="pill ${x.st}">${x.lab}</span><span>${x.t}</span></li>`).join("");
-}
-
-/* ---------- Cash scenarios ---------- */
-// arShare = share of opening receivables collected (0–1). Negative remaining amounts are never treated as cash.
-function bridge(arShare,st=S){return withState(st,()=>{
-  let rev=0,pay=0,intRem=0,bdRem=0;const below=[];
-  let disc=0;
+/* ================= Cash ================= */
+// arShare = share of opening receivables collected (0–1). o: remExp (fraction over/under remaining spending), revCash (%), liab ($).
+// Negative remaining amounts are never treated as cash.
+function bridge(arShare,st=S,o={}){return withState(st,()=>{
+  let rev=0,pay=0,intRem=0,bdRem=0,disc=0;const below=[];
   S.lines.forEach(l=>{const rem=forecast(l)-l.a;
-    if(l.contra){ // only discounts not yet recorded reduce future collections; recorded ones are already netted
-      if(rem>TOL)below.push(l);disc+=Math.min(rem,0);return}
+    if(l.contra){if(rem>TOL)below.push(l);disc+=Math.min(rem,0);return}
     if(rem<-TOL)below.push(l);
     const r=Math.max(rem,0);
     if(l.t==="rev"){if(l.interest)intRem+=r;else rev+=r}
     else if(l.noncash)bdRem+=r; else pay+=r});
   const gross=rev;rev=Math.max(rev+disc,0);
-  const revIn=rev*clamp(+S.revCash,0,100)/100,ar=(+S.ar)*arShare,intIn=+S.intCash,ref=+S.refunds||0;
-  const end=+S.cash+revIn+intIn+ar+ref-pay-(+S.liabCash)-(+S.xfer);
+  pay=pay*(1+(o.remExp||0));
+  const rc=clamp(o.revCash??+S.revCash,0,100),liab=o.liab??+S.liabCash;
+  const revIn=rev*rc/100,ar=(+S.ar)*arShare,intIn=+S.intCash,ref=+S.refunds||0;
+  const end=+S.cash+revIn+intIn+ar+ref-pay-liab-(+S.xfer);
   const reserve=(+S.cd)+(+S.xfer);
-  return{rev,gross,disc,revIn,intRem,intIn,ar,ref,pay,bdRem,below,end,reserve,combined:end+reserve};
+  return{rev,gross,disc,revIn,rc,intRem,intIn,ar,ref,pay,liab,bdRem,below,end,reserve,combined:end+reserve};
 })}
-function renderBridge(){
-  const sc=[0,.5,1].map(x=>bridge(x)),b=sc[0];
-  $("bridgeContext").innerHTML=`Reported context: current liabilities ${fmt(REPORTED.liab,1)} (composition unknown) · remaining forecast interest ${fmt(b.intRem,1)} (CD vs bank allocation unknown) · remaining bad-debt expense ${fmt(b.bdRem,1)} removed from payments · remaining expenses assumed paid by Dec 31.`+
-    (b.below.length?`<br><span class="neg">Forecast below recorded amount (or a discount smaller than already recorded), not treated as cash: ${b.below.map(l=>esc(l.n)).join(", ")}. Enter any expected refund or credit separately.</span>`:"");
-  const row=(lab,vals,cls="")=>`<tr class="${cls}"><td>${lab}</td>${vals.map(v=>`<td class="num">${v}</td>`).join("")}</tr>`;
-  $("bridge").innerHTML=`<thead><tr><th>Bridge item</th><th class="r">0% of receivables</th><th class="r">50% of receivables</th><th class="r">100% of receivables</th></tr></thead><tbody>
-   ${row(`Operating cash, ${S.asof} (excl. CD)`,sc.map(()=>fmt(+S.cash,1)))}
-   ${row(`+ Remaining recognized revenue received (${clamp(+S.revCash,0,100)}% of ${fmt(b.rev,1)}${b.disc?`, net of ${fmt(-b.disc,1)} future discounts`:""})`,sc.map(x=>fmt(x.revIn,1)))}
-   ${row(`+ Remaining interest into operating cash (assumed)`,sc.map(x=>fmt(x.intIn,1)))}
-   ${row(`+ Opening receivables collected (of ${fmt(+S.ar,1)} reported)`,sc.map(x=>fmt(x.ar,1)))}
-   ${row(`+ Expected refunds or credits (entered)`,sc.map(x=>fmt(x.ref,1)))}
-   ${row(`− Remaining expense payments (excl. bad debt)`,sc.map(x=>fmt(-x.pay,1)))}
-   ${row(`− Assumed settlement of opening liabilities`,sc.map(()=>fmt(-S.liabCash,1)))}
-   ${row(`− Transfers to reserves`,sc.map(()=>fmt(-S.xfer,1)))}
-   ${row(`<b>Illustrative operating cash, Dec 31</b>`,sc.map(x=>`<b>${fmt(x.end,1)}</b>`),"total")}
-   ${row(`Reserve / contingency CD after transfers (before CD interest)`,sc.map(x=>fmt(x.reserve,1)))}
-   ${row(`Combined operating and reserve cash`,sc.map(x=>fmt(x.combined,1)))}
-   </tbody>`;
-}
 
-/* ---------- 2027 proposal ---------- */
-function renderProposal(){
-  const T=totals(),sur=T.rP-T.eP;
-  const assess=S.lines.filter(l=>l.assess).reduce((s,l)=>s+proposed(l),0);
-  $("proposal").innerHTML=`<dt>Proposed income</dt><dd>${fmt(T.rP)}</dd>
-   <dt>Proposed expenses</dt><dd>${fmt(-T.eP)}</dd>
-   <dt class="sum">Surplus after interest</dt><dd class="sum">${fmt(sur)}</dd>
-   <dt>Surplus before interest</dt><dd>${fmt(sur-T.intP)}</dd>
-   <dt>Average proposed gross assessment revenue per lot</dt><dd class="big">${S.lots?fmt(assess/S.lots,1):"—"}</dd>
-   <dt>Expense change vs 2026 forecast</dt><dd>${sgn(Math.round(T.eP-T.eF))}</dd>`;
-  const ch=S.lines.map(l=>({l,d:proposed(l)-forecast(l)})).filter(x=>Math.abs(x.d)>=S.mat).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,5);
-  $("changes").innerHTML=ch.length?ch.map(({l,d})=>`<li><span class="pill ${l.contra?"neutral":l.t==="exp"?(d>0?"warn":"good"):(d>0?"good":"warn")}">${sgn(Math.round(d))}</span><span><b>${esc(l.n)}</b>: ${fmt(forecast(l))} forecast → ${fmt(proposed(l))} proposed.${l.note?" "+esc(l.note)+".":""}</span></li>`).join(""):`<li><span class="pill neutral">None</span><span>No line changes by more than the materiality threshold.</span></li>`;
-}
+/* ================= 2027 budget ================= */
+function surplus27(o={},st=S){return withState(st,()=>{let r=0,e=0;
+  S.lines.forEach(l=>{let p=proposed(l);
+    if(l.t==="rev"){if(l.assess||l.contra)p*=1+(o.rev27||0);else if(l.interest)p*=1+(o.int27||0);r+=p}
+    else e+=p*(1+(o.exp27||0))});
+  return r-e})}
 
-/* ---------- Reserve funding model (illustrative) ---------- */
-const RSET={rStart:"start",rContrib:"contrib",rGrow:"grow",rRate:"rate",rInfl:"infl",rFloor:"floor",rYear:"year",rCostYear:"costYear",rValYear:"valYear"};
-function renderResSetup(){for(const id in RSET)$(id).value=S.res[RSET[id]];$("rIndex").checked=!!S.res.index;$("rBasis").value=S.res.basis||"low"}
-const isYear=v=>Number.isInteger(+v)&&v!==""&&v!==null;
+/* ================= Reserve funding model (illustrative) ================= */
+const isYear=v=>v!==""&&v!==null&&Number.isInteger(+v);
 const life=c=>+c.l;
 function reserveIssues(){const R=S.res,out=[];
   [["First projection year",R.year],["Cost estimate year",R.costYear],["Valuation year",R.valYear]].forEach(([k,v])=>{if(!isYear(v))out.push(`${k} must be a whole calendar year.`)});
@@ -560,92 +601,418 @@ function costAtVal(c){return (+c.c||0)*Math.pow(1+S.res.infl/100,(+S.res.valYear
 function fullyFunded(c){return costAtVal(c)*yearsUsed(c)/life(c)}
 function pfInfo(){if(reserveIssues().length)return{ffb:NaN,pf:null,band:["bad","Blocked"]};const ffb=S.res.comps.reduce((s,c)=>s+fullyFunded(c),0);if(!(ffb>0))return{ffb,pf:null,band:["neutral","N/A: no positive funding benchmark"]};
   const pf=S.res.start/ffb;return{ffb,pf,band:pf>=.7?["good","Strong"]:pf>=.3?["warn","Fair"]:["bad","Weak"]}}
+// Minimum contribution under changed assumptions: resCost (fraction), resRate, resInfl, resGrow (percent)
+function reserveMin(o={},st=S){
+  const R=structuredClone(st.res);
+  if(o.resCost)R.comps.forEach(c=>{c.c=(+c.c||0)*(1+o.resCost)});
+  if(o.resRate!=null)R.rate=o.resRate; if(o.resInfl!=null)R.infl=o.resInfl; if(o.resGrow!=null)R.grow=o.resGrow;
+  return withState({...st,res:R},()=>minContribution(R.basis||"low"));
+}
 
+/* ================= Sensitivity ================= */
+const cashAt=(o={},st=S)=>bridge(o.ar??.5,st,o).end;
+function tornadoSpec(m,st=S){
+  if(m==="cash"){const L=REPORTED.liab;return{base:cashAt({},st),unit:"$",label:"Illustrative operating cash on December 31",
+    note:"Base case: half of opening receivables collected and the current cash assumptions. Each bar swings one assumption.",
+    rows:[
+      {name:"Receivables collected by Dec 31",lo:"0%",hi:"100%",low:cashAt({ar:0},st),high:cashAt({ar:1},st)},
+      {name:"Remaining 2026 spending",lo:"10% under forecast",hi:"10% over",low:cashAt({remExp:-.1},st),high:cashAt({remExp:.1},st)},
+      {name:"Remaining revenue received in cash",lo:"80%",hi:"100%",low:cashAt({revCash:80},st),high:cashAt({revCash:100},st)},
+      {name:"Opening liabilities paid in cash",lo:"$0",hi:fmt(L),low:cashAt({liab:0},st),high:cashAt({liab:L},st)}]}}
+  if(m==="surplus")return{base:surplus27({},st),unit:"$",label:"2027 accounting surplus",
+    note:"Base case: the preliminary 2027 budget. Each bar changes one part of it.",
+    rows:[
+      {name:"2027 expenses",lo:"10% lower",hi:"10% higher",low:surplus27({exp27:-.1},st),high:surplus27({exp27:.1},st)},
+      {name:"Assessment revenue (net of discounts)",lo:"5% lower",hi:"5% higher",low:surplus27({rev27:-.05},st),high:surplus27({rev27:.05},st)},
+      {name:"Interest income",lo:"Half",hi:"50% more",low:surplus27({int27:-.5},st),high:surplus27({int27:.5},st)}]};
+  return{base:reserveMin({},st),unit:"$",label:"Minimum year-1 reserve contribution (illustrative)",
+    note:"Base case: the illustrative reserve assumptions, using the stricter low-point test unless changed on the Reserves tab.",
+    rows:[
+      {name:"Replacement costs",lo:"20% lower",hi:"20% higher",low:reserveMin({resCost:-.2},st),high:reserveMin({resCost:.2},st)},
+      {name:"Interest earned on reserves",lo:"1%",hi:"4%",low:reserveMin({resRate:1},st),high:reserveMin({resRate:4},st)},
+      {name:"Replacement cost growth",lo:"2% a year",hi:"5% a year",low:reserveMin({resInfl:2},st),high:reserveMin({resInfl:5},st)},
+      {name:"Contribution growth",lo:"0% a year",hi:"5% a year",low:reserveMin({resGrow:0},st),high:reserveMin({resGrow:5},st)}]};
+}
+const SLIDERS=[
+  {id:"sAr",key:"ar",lab:"Receivables collected by Dec 31",min:0,max:100,step:5,val:50,f:v=>v+"%",to:v=>v/100},
+  {id:"sRem",key:"remExp",lab:"Remaining 2026 spending vs. forecast",min:-20,max:20,step:1,val:0,f:v=>(v>0?"+":"")+v+"%",to:v=>v/100},
+  {id:"sExp",key:"exp27",lab:"2027 expenses vs. proposal",min:-20,max:20,step:1,val:0,f:v=>(v>0?"+":"")+v+"%",to:v=>v/100},
+  {id:"sRev",key:"rev27",lab:"2027 assessment revenue vs. proposal",min:-10,max:10,step:1,val:0,f:v=>(v>0?"+":"")+v+"%",to:v=>v/100},
+  {id:"sRes",key:"resCost",lab:"Reserve replacement costs vs. estimates",min:-30,max:50,step:5,val:0,f:v=>(v>0?"+":"")+v+"%",to:v=>v/100}];
+function scnParams(){const o={};SLIDERS.forEach(s=>{const el=$(s.id);o[s.key]=s.to(el?+el.value:s.val)});return o}
+
+/* ================= Spreadsheet import ================= */
+const MONTH_FULL=["january","february","march","april","may","june","july","august","september","october","november","december"];
+const MONTH_RE=MONTHS.map((m,i)=>new RegExp(`^(${m.toLowerCase()}|${MONTH_FULL[i]})\\.?(\\b|$)`));
+function toNum(v){if(v===null||v===undefined||v==="")return null;if(typeof v==="number")return isFinite(v)?v:null;
+  let s=String(v).trim();if(!s||s==="-"||s==="—")return null;const neg=/^\(.*\)$/.test(s)||/^−|^-/.test(s);
+  s=s.replace(/[()$,\s−-]/g,"");const n=parseFloat(s);return isFinite(n)?(neg?-n:n):null}
+function matchCol(h){const t=String(h||"").trim().toLowerCase();if(!t)return null;
+  const mi=MONTH_RE.findIndex(re=>re.test(t));
+  if(mi>=0)return"m"+mi;
+  if(/method/.test(t))return"method";
+  if(/propos|^2027|next year/.test(t))return"prop";
+  if(/forecast|projected/.test(t))return"fc";
+  if(/budget/.test(t))return"budget";
+  if(/actual|ytd|to date/.test(t))return"actual";
+  if(/note|basis|comment/.test(t))return"note";
+  if(/^type$|^kind$|category type/.test(t))return"type";
+  if(/line|item|account|category|description|name/.test(t))return"name";
+  return null}
+// rows: array of arrays (first sheet). Returns {lines, monthly, warnings} or {error}.
+function parseRows(rows){
+  rows=(rows||[]).map(r=>Array.isArray(r)?r:[]);
+  let hi=-1,map={};
+  for(let i=0;i<Math.min(rows.length,30);i++){const m={};rows[i].forEach((h,j)=>{const k=matchCol(h);if(k&&m[k]===undefined)m[k]=j});
+    if(m.name!==undefined&&m.budget!==undefined){hi=i;map=m;break}}
+  if(hi<0)return{error:"Couldn't find a header row with a line-item column and a budget column."};
+  const mcols=MONTHS.map((_,i)=>map["m"+i]).filter(x=>x!==undefined);
+  const body=rows.slice(hi+1);
+  const monthly=mcols.length>0&&(map.actual===undefined||body.some(r=>mcols.some(j=>toNum(r[j])!==null)));
+  if(!monthly&&map.actual===undefined)return{error:"Found no actuals: add monthly columns (Jan, Feb, …) or an \"Actual to date\" column."};
+  const lines=[],warnings=[];let sect="exp",n=0;
+  for(let i=hi+1;i<rows.length;i++){const r=rows[i],name=String(r[map.name]??"").trim();if(!name)continue;
+    const nums=r.filter((v,j)=>j!==map.name&&toNum(v)!==null);
+    if(/total|net income|surplus|deficit/i.test(name))continue;
+    if(!nums.length){if(/^(revenue|income|receipts)/i.test(name))sect="rev";else if(/^(expense|expenditure|spending|operating expense)/i.test(name))sect="exp";continue}
+    let t=sect;if(map.type!==undefined){const tv=String(r[map.type]??"").toLowerCase();if(/rev|inc/.test(tv))t="rev";else if(/exp|cost/.test(tv))t="exp"}
+    const b=toNum(r[map.budget]);if(b===null)warnings.push(`${name}: no budget, set to $0.`);
+    const l={id:"U"+String(++n).padStart(2,"0"),n:name,t,b:b??0,a:0,m:"run",f:null,p:null,note:""};
+    if(monthly){l.mo=MONTHS.map((_,k)=>{const j=map["m"+k];return j===undefined?null:toNum(r[j])});syncA(l)}
+    else l.a=toNum(r[map.actual])??0;
+    if(map.fc!==undefined)l.f=toNum(r[map.fc]);
+    if(map.prop!==undefined)l.p=toNum(r[map.prop]);
+    if(map.note!==undefined)l.note=String(r[map.note]??"").trim();
+    const mt=map.method!==undefined?String(r[map.method]??"").toLowerCase():"";
+    l.m=/run/.test(mt)?"run":/full|recogn/.test(mt)?"full":/sched/.test(mt)?"sched":/est/.test(mt)?"est":(l.f!==null?"est":"run");
+    if((l.m==="est"||l.m==="sched")&&l.f===null)l.f=Math.round(l.a/elapsed());
+    if(t==="rev"&&/discount|concession|allowance/i.test(name))l.contra=true;
+    if(t==="rev"&&/assess|dues/i.test(name)&&!l.contra)l.assess=true;
+    if(t==="rev"&&/interest/i.test(name))l.interest=true;
+    if(t==="exp"&&/bad debt|uncollect/i.test(name))l.noncash=true;
+    lines.push(l)}
+  if(!lines.length)return{error:"The header was found, but no budget lines below it."};
+  let last=-1;if(monthly)lines.forEach(l=>l.mo.forEach((v,k)=>{if(v!==null&&k>last)last=k}));
+  return{lines,monthly,lastMonth:last,warnings};
+}
+let XLSXP=null;
+function loadXLSX(){if(window.XLSX)return Promise.resolve(window.XLSX);if(XLSXP)return XLSXP;
+  XLSXP=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=()=>res(window.XLSX);s.onerror=()=>{XLSXP=null;rej(new Error("The spreadsheet reader didn't load. Check your connection and try again."))};document.head.appendChild(s)});return XLSXP}
+async function importFile(file){
+  const msg=$("upMsg");msg.className="status";msg.textContent=`Reading ${file.name}…`;
+  try{const X=await loadXLSX();const wb=X.read(await file.arrayBuffer(),{type:"array"});
+    const ws=wb.Sheets[wb.SheetNames[0]];const rows=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:""});
+    const r=parseRows(rows);if(r.error){msg.className="status neg";msg.textContent=r.error;return}
+    S.lines=r.lines;S.source=snap(r.lines);S.sourceName=file.name;S.expected=totalsOf(r.lines);
+    if(r.monthly&&r.lastMonth>=0&&r.lastMonth+1!==monthsReported()){const y=(S.asof||"2026").slice(0,4),d=new Date(+y,r.lastMonth+1,0);S.asof=`${y}-${String(r.lastMonth+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+    UI.open=null;renderSetup();renderAll();
+    msg.className="status pos";msg.textContent=`Loaded ${r.lines.length} lines from ${file.name}.`+(r.monthly?` Monthly actuals through ${MONTHS[r.lastMonth]}; actuals date is ${S.asof} (change it in Settings if needed).`:"")+(r.warnings.length?" "+r.warnings.slice(0,3).join(" "):"");
+  }catch(e){msg.className="status neg";msg.textContent=e.message||"That file couldn't be read."}
+}
+async function downloadTemplate(){
+  const msg=$("upMsg");
+  try{const X=await loadXLSX();const R=monthsReported();
+    const head=["Line item","Type","Budget",...MONTHS,"Actual to date","Forecast method","Full-year forecast","2027 proposed","Note"];
+    const rows=[head,...S.lines.map(l=>[l.n,l.t==="rev"?"Revenue":"Expense",+l.b,...MONTHS.map((_,k)=>l.mo?(l.mo[k]??""):""),l.mo?"":+l.a,METHODS[l.m],l.m==="est"||l.m==="sched"?num(l.f)??"":"",num(l.p)??"",l.note||""])];
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(rows),"Budget");X.writeFile(wb,"ledgerline-template.xlsx");
+    msg.className="status";msg.textContent="Template downloaded, filled with the current data. Replace the rows with your own and upload it.";
+  }catch(e){msg.className="status neg";msg.textContent="The download didn't start. Some embedded viewers block downloads; open the page directly in a browser to get the template."}
+}
+
+/* ================= Rendering: shared ================= */
+function caseTag(){const t=$("caseTag");t.className="tag "+(DEMO?"demo":"real");t.textContent=CASE_TAG;
+  $("assocName").textContent=S.anon?"Name hidden":(S.name||"Untitled association");
+  const d=new Date(S.asof+"T12:00:00");
+  $("metaLine").textContent=(S.sourceName?`Loaded from ${S.sourceName}. `:CASE_NOTE+" ")+(isNaN(d)?"":`Actuals through ${d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}.`)}
+const SETUP=["name","lots","asof","growth","mat","cash","ar","revCash","intCash","liabCash","refunds","xfer","cd"];
+function renderSetup(){SETUP.forEach(id=>$(id).value=S[id]);$("anon").checked=!!S.anon;$("anonWrap").hidden=DEMO;renderResSetup()}
+function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(Math.max(r,1)))),n=r/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
+function axisFmt(v){const a=Math.abs(v),s=v<0?"−$":"$";return a>=1e6?s+(a/1e6).toFixed(1)+"M":a>=1e3?s+(a>=1e4?Math.round(a/1e3):+(a/1e3).toFixed(1))+"k":s+Math.round(a)}
+function domain(vals){let lo=Math.min(0,...vals),hi=Math.max(0,...vals);if(hi===lo)hi=lo+1;const step=niceStep((hi-lo)/4);return{lo:Math.floor(lo/step)*step,hi:Math.ceil(hi/step)*step,step}}
+const TIP=()=>$("tip");
+function showTip(html,ev,anchor){const t=TIP();t.innerHTML=html;t.hidden=false;
+  const r=anchor.getBoundingClientRect(),x=(ev.touches?ev.touches[0].clientX:ev.clientX),w=t.offsetWidth;
+  t.style.left=clamp(x+window.scrollX-w/2,8+window.scrollX,window.scrollX+document.documentElement.clientWidth-w-8)+"px";
+  t.style.top=(r.top+window.scrollY-t.offsetHeight-8)+"px"}
+function hideTip(){TIP().hidden=true}
+
+/* ================= Overview ================= */
+function renderOverview(){
+  const T=totals(),net=T.rF-T.eF,bud=T.rB-T.eB,nflag=S.lines.filter(flagged).length;
+  const lo=bridge(0),hi=bridge(1);
+  $("lede").innerHTML=`The 2026 forecast is a <b>${fmt(net)}</b> accounting surplus, <b>${fmt(Math.abs(net-bud))} ${net>=bud?"above":"below"}</b> budget. ${nflag?`<b>${nflag} ${nflag===1?"line needs":"lines need"} attention</b>, listed below.`:"No line needs attention."}`;
+  $("kpis").innerHTML=`
+   <div class="kpi"><span class="k">Forecast surplus, 2026</span><span class="v ${net<0?"neg":""}">${fmt(net)}</span><span class="s">Budget ${fmt(bud)} · accounting basis, not cash</span></div>
+   <div class="kpi"><span class="k">Forecast expenses</span><span class="v">${fmt(T.eF)}</span><span class="s">${T.eB?pct(T.eF/T.eB):"—"} of the ${fmt(T.eB)} budget</span></div>
+   <div class="kpi"><span class="k">Operating cash, Dec 31</span><span class="v" style="font-size:1.15rem">${fmt(lo.end)} – ${fmt(hi.end)}</span><span class="s">Illustrative range: 0% to 100% of receivables collected</span></div>
+   <div class="kpi"><span class="k">Preliminary 2027 budget</span><span class="v">${fmt(T.rP-T.eP)}</span><span class="s">Surplus on ${fmt(T.eP)} of proposed expenses</span></div>`;
+  renderFindings();renderMonthlyChart();
+}
+function renderFindings(){
+  const M=+S.mat,items=[];
+  const netA=()=>S.lines.filter(x=>x.assess||x.contra).reduce((a,x)=>a+forecast(x),0);
+  S.lines.forEach(l=>{const s=status(l),F=forecast(l);
+    if(l.contra){if(Math.abs(F)>M)items.push({w:Math.abs(F)+5e5,st:"warn",lab:"Not budgeted",t:`<b>${esc(l.n)}</b> reduce assessment revenue by ${fmt(-F)}. The budget showed only gross assessments, so net assessment revenue is ${fmt(netA())}, not the ${fmt(S.lines.filter(x=>x.assess).reduce((a,x)=>a+ +x.b,0))} budgeted.`});return}
+    if(s.label==="Forecast below recorded"){items.push({w:1e6+1,st:"warn",lab:"Needs explanation",t:`<b>${esc(l.n)}</b> has a full-year forecast of ${fmt(F)}, below the ${fmt(l.a,1)} already recorded. Explain the reversal; it is not treated as cash coming back.`});return}
+    if(l.t==="exp"&&l.b>0&&l.a>l.b&&l.a-l.b>M/5)items.push({w:Math.abs(F-l.b)+1e6,st:"bad",lab:"Over budget",t:`<b>${esc(l.n)}</b>: ${fmt(l.a,1)} spent so far, already ${((l.a/l.b-1)*100).toFixed(1)}% over the full-year budget of ${fmt(l.b)}. Forecast for the year: ${fmt(F)}.`});
+    else if(s.label==="Unbudgeted")items.push({w:F,st:"warn",lab:"Unbudgeted",t:`<b>${esc(l.n)}</b> had no budget but is forecast at ${fmt(F)}.`});
+    else if(s.label==="Not budgeted"&&Math.abs(F)>M)items.push({w:Math.abs(F),st:"neutral",lab:"Not budgeted",t:`<b>${esc(l.n)}</b> is forecast at ${fmt(F)}, income the budget did not count on.`});
+    else if(["bad","warn"].includes(s.st))items.push({w:Math.abs(s.d),st:s.st,lab:s.label,t:`<b>${esc(l.n)}</b> is forecast at ${fmt(F)} against a ${fmt(l.b)} budget (${sgn(Math.round(s.d))}).`});
+    else if(s.label==="Under budget"&&Math.abs(s.d)>M*4)items.push({w:Math.abs(s.d)*.5,st:"good",lab:"Projected underspend",t:`<b>${esc(l.n)}</b> is projected ${fmt(-s.d)} under its ${fmt(l.b)} budget. Not confirmed savings: it holds only if the estimate of remaining spending is right.`});
+  });
+  items.sort((a,b)=>b.w-a.w);
+  $("findings").innerHTML=(items.length?items.slice(0,5):[{st:"good",lab:"On track",t:"No line differs from its budget by more than the materiality threshold."}]).map(x=>`<li><span class="pill ${x.st}">${x.lab}</span><span>${x.t}</span></li>`).join("");
+}
+const hasMonthly=()=>S.lines.some(l=>Array.isArray(l.mo)&&l.mo.some(v=>num(v)!==null));
+function renderMonthlyChart(){
+  const box=$("moChart");$("moPanel").hidden=!hasMonthly();
+  if(!hasMonthly()){$("moLegend").innerHTML="";$("moNote").textContent="Recorded expenses each month against an even share of the annual budget.";
+    box.innerHTML=`<div class="empty">The source records give year-to-date totals only, so there is no monthly detail. Upload a spreadsheet with monthly columns on the Data tab to see this chart.</div>`;return}
+  const R=Math.max(monthsReported(),1),exp=S.lines.filter(l=>l.t==="exp");
+  const vals=MONTHS.map((_,k)=>k<R?exp.reduce((s,l)=>s+(l.mo?num(l.mo[k])||0:0),0):null);
+  const pace=exp.reduce((s,l)=>s+ +l.b,0)/12;
+  $("moLegend").innerHTML=`<span><i class="box" style="background:var(--s1)"></i>Recorded expenses</span><span><i class="dash"></i>Even monthly share of budget (${fmt(pace)})</span>`;
+  const W=560,H=240,P={l:52,r:8,t:16,b:26},D=domain([...vals.filter(v=>v!==null),pace]);
+  const bw=(W-P.l-P.r)/12,x=k=>P.l+k*bw,y=v=>P.t+(D.hi-v)/(D.hi-D.lo)*(H-P.t-P.b);
+  let g="";for(let v=D.lo;v<=D.hi+1e-6;v+=D.step)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end">${axisFmt(v)}</text>`;
+  let bars="";vals.forEach((v,k)=>{if(v===null)return;const top=y(Math.max(v,0)),h=Math.max(Math.abs(y(v)-y(0)),0);
+    bars+=`<path d="M${x(k)+bw*.18} ${y(0)}V${top+Math.min(4,h)}q0 -4 4 -4h${bw*.64-8}q4 0 4 4V${y(0)}Z" fill="var(--s1)"/>`});
+  const xl=MONTHS.map((m,k)=>`<text x="${x(k)+bw/2}" y="${H-8}" text-anchor="middle">${m}</text>`).join("");
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Recorded expenses by month against an even monthly share of the budget">${g}${bars}
+    <line x1="${P.l}" x2="${W-P.r}" y1="${y(pace)}" y2="${y(pace)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>${xl}
+    ${MONTHS.map((_,k)=>`<rect class="hit" data-k="${k}" x="${x(k)}" y="${P.t}" width="${bw}" height="${H-P.t-P.b}" fill="transparent"/>`).join("")}</svg>`;
+  box.querySelectorAll(".hit").forEach(h=>{const k=+h.dataset.k,on=ev=>{if(vals[k]===null){showTip(`<b>${MONTHS[k]}</b><div class="row"><span>Not yet reported</span></div>`,ev,h);return}
+      showTip(`<b>${MONTHS[k]}</b><div class="row"><span><i class="sw" style="background:var(--s1)"></i>Recorded</span><span>${fmt(vals[k])}</span></div><div class="row"><span>Even share of budget</span><span>${fmt(pace)}</span></div>`,ev,h)};
+    h.addEventListener("mousemove",on);h.addEventListener("touchstart",on,{passive:true});h.addEventListener("mouseleave",hideTip);h.addEventListener("touchend",hideTip)});
+}
+
+/* ================= Budget ================= */
+function rowHTML(l,i){
+  const s=status(l),F=forecast(l),open=UI.open===l.id;
+  const vcls=s.st==="neutral"?"":l.t==="exp"?(s.d>0?"neg":"pos"):(s.d<0?"neg":"pos");
+  return `<tr class="line" data-i="${i}" tabindex="0" aria-expanded="${open}">
+   <td>${esc(l.n)}</td><td class="r num">${fmt(l.b)}</td><td class="r num">${fmt(l.a)}</td><td class="r num">${fmt(F)}</td>
+   <td class="r num hide-sm ${vcls}">${sgn(Math.round(s.d))}</td><td><span class="pill ${s.st}">${s.label}</span></td><td class="r"><span class="chev"></span></td></tr>`+(open?detailHTML(l,i):"");
+}
+function detailHTML(l,i){
+  const F=forecast(l),R=monthsReported(),used=l.b?l.a/l.b:null;
+  const fc=(l.m==="run"||l.m==="full")?`<div class="computed">${fmt(F)}</div>`:`<input id="d-f" data-k="f" type="number" class="num" value="${num(l.f)??""}">`;
+  const actual=l.mo?`<div class="full"><label style="margin-bottom:6px">Actuals by month</label><div class="months">${MONTHS.map((m,k)=>`<label for="d-m${k}">${m}<input id="d-m${k}" data-k="m${k}" type="number" step="0.01" value="${l.mo[k]??""}"${k>=R?' disabled title="After the actuals date"':""}></label>`).join("")}</div></div>`
+    :`<label for="d-a">Actual to date ($)<input id="d-a" data-k="a" type="number" step="0.01" class="num" value="${l.a}"></label>`;
+  return `<tr class="detail"><td colspan="7"><div class="dgrid">
+   <div class="dform">
+     <label class="full" for="d-n">Line name<input id="d-n" data-k="n" value="${esc(l.n)}"></label>
+     <label for="d-b">2026 budget ($)<input id="d-b" data-k="b" type="number" class="num" value="${l.b}"></label>
+     ${actual}
+     <label for="d-m">Forecast method<select id="d-m" data-k="m">${Object.entries(METHODS).map(([k,v])=>`<option value="${k}"${l.m===k?" selected":""}>${v}</option>`).join("")}</select></label>
+     <label>Full-year forecast ($)${fc}</label>
+     <p class="note full">${METHOD_HELP[l.m]}${used!==null?` ${pct(used)} of the budget is used so far, with ${(elapsed()*100).toFixed(0)}% of the year gone.`:""}</p>
+     <label for="d-p">2027 proposed ($)<input id="d-p" data-k="p" type="number" class="num" value="${num(l.p)??""}" placeholder="${proposed({...l,p:null})}"></label>
+     <label for="d-o">Basis or note<input id="d-o" data-k="note" value="${esc(l.note)}"></label>
+     <div class="full tools"><button class="link" data-del="${i}">Remove this line</button></div>
+   </div>
+   <div><div class="head" style="margin-bottom:6px"><div><h3>Running total vs. budget pace</h3></div><div class="legend" id="dLegend"></div></div><div class="chartbox" id="dChart"></div></div>
+  </div></td></tr>`;
+}
+function renderRows(){
+  const T=totals();let h="";const showAll=UI.filter==="all";
+  const tot=(lab,B,A,F,cls)=>`<tr class="${cls}"><td>${lab}</td><td class="r num">${fmt(B)}</td><td class="r num">${fmt(A)}</td><td class="r num">${fmt(F)}</td><td class="r num hide-sm">${sgn(Math.round(F-B))}</td><td colspan="2"></td></tr>`;
+  [["rev","Revenue"],["exp","Expenses"]].forEach(([t,lab])=>{
+    const list=S.lines.map((l,i)=>[l,i]).filter(([l])=>l.t===t&&(showAll||flagged(l)));
+    if(!showAll&&!list.length)return;
+    h+=`<tr class="group"><td colspan="7">${lab}</td></tr>`;
+    list.forEach(([l,i])=>{h+=rowHTML(l,i);
+      if(showAll&&l.contra){const g=S.lines.filter(x=>x.assess||x.contra);h+=tot("Net assessment revenue",g.reduce((s,x)=>s+ +x.b,0),g.reduce((s,x)=>s+ +x.a,0),g.reduce((s,x)=>s+forecast(x),0),"sub")}});
+    if(showAll){const k=t==="rev"?"r":"e";h+=tot("Total "+lab.toLowerCase(),T[k+"B"],T[k+"A"],T[k+"F"],"total")}
+  });
+  if(!showAll&&!h)h=`<tr><td colspan="7"><div class="empty">No line needs attention right now.</div></td></tr>`;
+  $("rows").innerHTML=h;
+  const open=S.lines.find(l=>l.id===UI.open);if(open)renderLineChart(open);
+}
+function renderLineChart(l){
+  const box=$("dChart");if(!box)return;
+  if(!Array.isArray(l.mo)){$("dLegend").innerHTML="";box.innerHTML=`<div class="empty">No monthly detail for this line. The source gives a year-to-date total only.</div>`;return}
+  const R=Math.max(monthsReported(),1),F=forecast(l),B=+l.b;let c=0;
+  const act=[{m:0,v:0}];for(let k=0;k<R;k++){c+=num(l.mo[k])||0;act.push({m:k+1,v:c})}
+  $("dLegend").innerHTML=`<span><i style="background:var(--s1)"></i>Actual</span><span><i class="dash"></i>Even pace to budget</span><span><i style="background:repeating-linear-gradient(90deg,var(--s1) 0 2px,transparent 2px 5px)"></i>Forecast</span>`;
+  const W=520,H=230,P={l:54,r:12,t:14,b:26},D=domain([...act.map(a=>a.v),F,B]);
+  const x=m=>P.l+m/12*(W-P.l-P.r),y=v=>P.t+(D.hi-v)/(D.hi-D.lo)*(H-P.t-P.b);
+  let g="";for(let v=D.lo;v<=D.hi+1e-6;v+=D.step)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end">${axisFmt(v)}</text>`;
+  const xl=[0,3,6,9,12].map(m=>`<text x="${x(m)}" y="${H-8}" text-anchor="${m===0?"start":m===12?"end":"middle"}">${m===0?"Jan 1":MONTHS[m-1]+" end"}</text>`).join("");
+  const path=act.map((a,j)=>(j?"L":"M")+x(a.m).toFixed(1)+" "+y(a.v).toFixed(1)).join("");
+  const last=act[act.length-1];
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Running total of ${esc(l.n)} against an even pace to its annual budget">${g}${xl}
+    <line x1="${x(0)}" y1="${y(0)}" x2="${x(12)}" y2="${y(B)}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <line x1="${x(last.m)}" y1="${y(last.v)}" x2="${x(12)}" y2="${y(F)}" stroke="var(--s1)" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>
+    <path d="${path}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>
+    ${act.slice(1).map(a=>`<circle cx="${x(a.m)}" cy="${y(a.v)}" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`).join("")}
+    <circle cx="${x(12)}" cy="${y(F)}" r="4.5" fill="var(--surface)" stroke="var(--s1)" stroke-width="2"/>
+    ${MONTHS.map((_,k)=>`<rect class="hit" data-k="${k}" x="${x(k)}" y="${P.t}" width="${(W-P.l-P.r)/12}" height="${H-P.t-P.b}" fill="transparent"/>`).join("")}</svg>`;
+  box.querySelectorAll(".hit").forEach(h=>{const k=+h.dataset.k,on=ev=>{const a=act[k+1],paceV=B*(k+1)/12;
+      showTip(`<b>Through ${MONTHS[k]}</b>`+(a?`<div class="row"><span><i class="sw" style="background:var(--s1)"></i>Actual</span><span>${fmt(a.v)}</span></div>`:`<div class="row"><span>Not yet reported</span></div>`)+`<div class="row"><span>Even pace</span><span>${fmt(paceV)}</span></div>`+(k===11?`<div class="row"><span>Forecast</span><span>${fmt(F)}</span></div>`:""),ev,h)};
+    h.addEventListener("mousemove",on);h.addEventListener("touchstart",on,{passive:true});h.addEventListener("mouseleave",hideTip);h.addEventListener("touchend",hideTip)});
+}
+function renderProposal(){
+  const T=totals(),sur=T.rP-T.eP;
+  const assess=S.lines.filter(l=>l.assess).reduce((s,l)=>s+proposed(l),0);
+  $("proposal").innerHTML=`<dt>Proposed income</dt><dd>${fmt(T.rP)}</dd>
+   <dt>Proposed expenses</dt><dd>${fmt(-T.eP)}</dd>
+   <dt class="sum">Surplus after interest</dt><dd class="sum">${fmt(sur)}</dd>
+   <dt>Surplus before interest</dt><dd>${fmt(sur-T.intP)}</dd>
+   <dt>Average proposed gross assessment revenue per lot</dt><dd class="big">${S.lots?fmt(assess/S.lots,1):"—"}</dd>
+   <dt>Expense change vs 2026 forecast</dt><dd>${sgn(Math.round(T.eP-T.eF))}</dd>`;
+  const ch=S.lines.map(l=>({l,d:proposed(l)-forecast(l)})).filter(x=>Math.abs(x.d)>=S.mat).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,5);
+  $("changes").innerHTML=ch.length?ch.map(({l,d})=>`<li><span class="pill ${l.contra?"neutral":l.t==="exp"?(d>0?"warn":"good"):(d>0?"good":"warn")}">${sgn(Math.round(d))}</span><span><b>${esc(l.n)}</b>: ${fmt(forecast(l))} → ${fmt(proposed(l))}.${l.note?" "+esc(l.note)+".":""}</span></li>`).join(""):`<li><span class="pill neutral">None</span><span>No line changes by more than the materiality threshold.</span></li>`;
+}
+
+/* ================= What-if ================= */
+function renderTornado(){
+  const sp=tornadoSpec(UI.metric),rows=sp.rows.slice().sort((a,b)=>Math.abs((b.high??0)-(b.low??0))-Math.abs((a.high??0)-(a.low??0)));
+  $("tornadoNote").textContent=sp.note;
+  if(sp.base===null){$("tornado").innerHTML=`<div class="empty">The reserve model can't reach its minimum under the current assumptions, so there's no base case to compare. Check the Reserves tab.</div>`;return}
+  const vals=[sp.base,...rows.flatMap(r=>[r.low,r.high]).filter(v=>v!==null)];
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pad=(hi-lo)*.08||Math.abs(sp.base)*.1||1;lo-=pad;hi+=pad;
+  const step=niceStep((hi-lo)/4);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+  const X=v=>(v-lo)/(hi-lo)*100;
+  const bar=(v,cls)=>{if(v===null)return"";const a=X(Math.min(v,sp.base)),b=X(Math.max(v,sp.base));const side=v<sp.base?"l":"r";return `<div class="bar ${cls} ${side}" style="left:${a}%;width:${Math.max(b-a,.4)}%"></div>`};
+  const val=v=>v===null?"not reachable":fmt(v);
+  let h=`<div class="trow" style="border-bottom:1px solid var(--line)"><div class="tl"><b>Base case</b><span>${sp.label}</span></div><div class="num" style="font-size:1.05rem">${fmt(sp.base)}</div></div>`;
+  h+=rows.map((r,i)=>`<div class="trow" data-i="${i}"><div class="tl"><b>${r.name}</b><span>${r.lo} → ${val(r.low)} · ${r.hi} → ${val(r.high)}</span></div><div class="track">${bar(r.low,"lo")}${bar(r.high,"hi")}<div class="base" style="left:${X(sp.base)}%"></div></div></div>`).join("");
+  let ticks="";for(let v=lo;v<=hi+1e-6;v+=step)ticks+=`<span style="left:${X(v)}%">${axisFmt(v)}</span>`;
+  h+=`<div class="taxis"><div></div><div class="ticks">${ticks}</div></div>`;
+  const el=$("tornado");el.innerHTML=h;
+  el.querySelectorAll(".trow[data-i]").forEach(row=>{const r=rows[+row.dataset.i],on=ev=>showTip(`<b>${r.name}</b><div class="row"><span><i class="sw" style="background:var(--s2)"></i>${r.lo}</span><span>${val(r.low)}</span></div><div class="row"><span><i class="sw" style="background:var(--s1)"></i>${r.hi}</span><span>${val(r.high)}</span></div><div class="row" style="color:var(--muted)"><span>Base case</span><span>${fmt(sp.base)}</span></div>`,ev,row.querySelector(".track"));
+    row.addEventListener("mousemove",on);row.addEventListener("touchstart",on,{passive:true});row.addEventListener("mouseleave",hideTip);row.addEventListener("touchend",hideTip)});
+}
+function buildSliders(){
+  $("sliders").innerHTML=SLIDERS.map(s=>`<div class="slider"><label for="${s.id}"><span>${s.lab}</span><output id="${s.id}o">${s.f(s.val)}</output></label><input type="range" id="${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.val}"><div class="ends"><span>${s.f(s.min)}</span><span>${s.f(s.max)}</span></div></div>`).join("");
+}
+function renderScenario(){
+  SLIDERS.forEach(s=>{$(s.id+"o").textContent=s.f(+$(s.id).value)});
+  const o=scnParams();
+  const card=(k,base,v,better,note)=>{const d=v===null||base===null?null:v-base;const cls=d===null||Math.abs(d)<.5?"":((d>0)===better?"pos":"neg");
+    return `<div class="rcard"><div class="k">${k}</div><div class="v">${v===null?"Not reachable":fmt(v)}</div><div class="s">Base ${base===null?"not reachable":fmt(base)} · <span class="${cls}">${d===null?"—":Math.abs(d)<.5?"no change":sgn(Math.round(d))}</span>${note?" · "+note:""}</div></div>`};
+  $("scnResults").innerHTML=card("Operating cash, Dec 31 (illustrative)",cashAt({}),cashAt(o),true,"base assumes 50% of receivables collected")
+    +card("2027 accounting surplus",surplus27({}),surplus27(o),true)
+    +card("Minimum year-1 reserve contribution (illustrative)",reserveMin({}),reserveMin(o),false);
+  renderBridge(o);
+}
+function renderBridge(o){
+  const b=bridge(.5),s=bridge(o.ar,S,o);
+  $("bridgeContext").innerHTML=`Reported context: current liabilities ${fmt(REPORTED.liab,1)} (composition unknown) · remaining forecast interest ${fmt(b.intRem,1)} (account unknown) · remaining bad-debt expense ${fmt(b.bdRem,1)} removed from payments.`+
+    (b.below.length?`<br><span class="neg">Not treated as cash because the forecast is below the recorded amount: ${b.below.map(l=>esc(l.n)).join(", ")}.</span>`:"");
+  const row=(lab,a,c,cls="")=>`<tr class="${cls}"><td>${lab}</td><td class="r num">${a}</td><td class="r num">${c}</td></tr>`;
+  $("bridge").innerHTML=`<thead><tr><th>Step</th><th class="r">Base case</th><th class="r">Your scenario</th></tr></thead><tbody>
+   ${row(`Operating cash, ${S.asof} (excl. CD)`,fmt(+S.cash,1),fmt(+S.cash,1))}
+   ${row(`+ Remaining revenue received`,fmt(b.revIn,1),fmt(s.revIn,1))}
+   ${row(`+ Remaining interest into operating cash`,fmt(b.intIn,1),fmt(s.intIn,1))}
+   ${row(`+ Opening receivables collected`,`${fmt(b.ar,1)} <span class="note">(50%)</span>`,`${fmt(s.ar,1)} <span class="note">(${Math.round(o.ar*100)}%)</span>`)}
+   ${row(`+ Expected refunds or credits`,fmt(b.ref,1),fmt(s.ref,1))}
+   ${row(`− Remaining expense payments (excl. bad debt)`,fmt(-b.pay,1),fmt(-s.pay,1))}
+   ${row(`− Opening liabilities paid`,fmt(-b.liab,1),fmt(-s.liab,1))}
+   ${row(`− Transfers to reserves`,fmt(-S.xfer,1),fmt(-S.xfer,1))}
+   ${row(`<b>Operating cash, Dec 31</b>`,`<b>${fmt(b.end,1)}</b>`,`<b>${fmt(s.end,1)}</b>`,"total")}
+   ${row(`Reserve CD after transfers`,fmt(b.reserve,1),fmt(s.reserve,1))}
+   </tbody>`;
+  $("unresolved").innerHTML=UNRESOLVED.map(([k,t])=>`<li><span class="pill neutral">${k}</span><span>${t}</span></li>`).join("");
+}
+
+/* ================= Reserves ================= */
+const RSET={rStart:"start",rContrib:"contrib",rGrow:"grow",rRate:"rate",rInfl:"infl",rFloor:"floor",rYear:"year",rCostYear:"costYear",rValYear:"valYear"};
+function renderResSetup(){for(const id in RSET)$(id).value=S.res[RSET[id]];$("rIndex").checked=!!S.res.index;$("rBasis").value=S.res.basis||"low"}
 function renderComps(){
+  const bad=reserveIssues().length;
   $("comps").innerHTML=S.res.comps.map((c,i)=>`<tr data-c="${i}">
-    <td style="min-width:200px"><input id="cn${i}" data-k="n" value="${esc(c.n)}" aria-label="Component name"></td>
+    <td style="min-width:190px"><input id="cn${i}" data-k="n" value="${esc(c.n)}" aria-label="Component name"></td>
     <td style="width:130px"><input id="cc${i}" data-k="c" type="number" min="0" class="num" value="${c.c}" aria-label="Replacement cost"></td>
     <td style="width:95px"><input id="cl${i}" data-k="l" type="number" min="1" step="1" class="num" value="${c.l}" aria-label="Useful life"${Number.isInteger(+c.l)&&+c.l>=1?"":' aria-invalid="true"'}></td>
     <td style="width:110px"><input id="cy${i}" data-k="next" type="number" step="1" class="num" value="${c.next}" aria-label="Next replacement year"${isYear(c.next)?"":' aria-invalid="true"'}></td>
-    <td class="num">${reserveIssues().length?"—":yearsUsed(c)}</td>
-    <td class="num">${reserveIssues().length?"—":fmt(fullyFunded(c))}</td>
+    <td class="r num">${bad?"—":yearsUsed(c)}</td><td class="r num">${bad?"—":fmt(fullyFunded(c))}</td>
     <td><button class="x" data-cdel="${i}" aria-label="Remove ${esc(c.n)}">×</button></td></tr>`).join("");
 }
 function renderReserve(){
   const issues=reserveIssues();
   if(issues.length){
-    $("rWarn").innerHTML=`<li class="banner" style="background:var(--bad-bg)"><b style="color:var(--bad)">Calculation blocked</b><span>Fix these inputs to see reserve results; nothing is calculated from invalid entries.<br>${issues.join("<br>")}</span></li>`;
-    $("rKpis").innerHTML="";$("rLegend").innerHTML="";$("rChart").innerHTML=`<p class="note">Reserve projection unavailable until the inputs above are corrected.</p>`;$("rTable").innerHTML="";return}
+    $("rWarn").innerHTML=`<li class="banner bad"><b>Calculation blocked</b><span>Fix these inputs to see reserve results; nothing is calculated from invalid entries.<br>${issues.join("<br>")}</span></li>`;
+    $("rKpis").innerHTML="";$("rLegend").innerHTML="";$("rChart").innerHTML=`<div class="empty">Reserve projection unavailable until the inputs are corrected.</div>`;$("rTable").innerHTML="";return}
   const R=S.res,MYE=minContribution("yearend"),MLO=minContribution("low");
   const cur=project(+R.contrib),ye=MYE===null?null:project(MYE),lp=MLO===null?null:project(MLO);
   const shownMin=(R.basis==="yearend"?MYE:MLO),shown=(R.basis==="yearend"?ye:lp)||cur;
-  const P=pfInfo();
-  const lowestYE=cur.reduce((m,d)=>d.bal<m.bal?d:m,cur[0]);
-  const tight=cur.reduce((m,d)=>(d.bal-d.floor)<(m.bal-m.floor)?d:m,cur[0]);
+  const P=pfInfo(),lowestYE=cur.reduce((m,d)=>d.bal<m.bal?d:m,cur[0]);
   const firstShort=cur.find(d=>d.bal<d.floor),firstNeg=cur.find(d=>d.bal<0);
   const warns=[];
   if(+R.start<floorAt(1))warns.push(`The opening balance (${fmt(+R.start)}) is already below the ${fmt(floorAt(1))} minimum.`);
   const due=R.comps.filter(c=>(+c.next||0)<=+R.year);
-  if(due.length)warns.push(`Due in ${R.year} or overdue: ${due.map(c=>esc(c.n)).join(", ")}. These are paid in year 1, before most year-1 contributions arrive.`);
-  const interim=(p,label)=>{const ys=p.filter(d=>d.low<d.floor&&d.bal>=d.floor);if(ys.length){const w=ys.reduce((m,d)=>d.low<m.low?d:m,ys[0]);warns.push(`${label}: meets the minimum at year-end, but if replacements are paid before contributions arrive the balance falls below it in ${ys.map(d=>d.year).join(", ")}, as low as ${fmt(w.low)} in ${w.year}.`)}};
-  interim(cur,"Entered plan");
-  if(ye)interim(ye,`The ${fmt(MYE)} year-end minimum plan does not pass the replacement-first liquidity check`);
+  if(due.length)warns.push(`Due in ${R.year} or overdue: ${due.map(c=>esc(c.n)).join(", ")}.`);
+  const interim=(p,label)=>{const ys=p.filter(d=>d.low<d.floor&&d.bal>=d.floor);if(ys.length){const w=ys.reduce((m,d)=>d.low<m.low?d:m,ys[0]);warns.push(`${label} meets the minimum at year-end, but if replacements are paid before contributions arrive it falls below in ${ys.map(d=>d.year).join(", ")}, as low as ${fmt(w.low)} in ${w.year}.`)}};
+  interim(cur,"The entered plan");
+  if(ye)interim(ye,`The ${fmt(MYE)} year-end minimum plan`);
   $("rWarn").innerHTML=warns.map(t=>`<li class="banner"><b>Check</b><span>${t}</span></li>`).join("");
   const perLot=v=>S.lots&&v?" · "+fmt(v/S.lots)+" per lot":"";
   $("rKpis").innerHTML=`
    <div class="kpi"><span class="k">Percent funded at ${R.valYear}</span><span class="v">${P.pf===null?"—":(P.pf*100).toFixed(0)+"%"} <span class="pill ${P.band[0]}" style="vertical-align:middle">${P.band[1]}</span></span><span class="s">${fmt(R.start)} saved vs ${fmt(P.ffb)} fully funded</span></div>
-   <div class="kpi"><span class="k">Minimum initial contribution meeting year-end balances</span><span class="v">${MYE===null?"Not reachable":fmt(MYE)}</span><span class="s">Year-end test only${perLot(MYE)}</span></div>
-   <div class="kpi"><span class="k">Minimum initial contribution meeting replacement-first low points</span><span class="v">${MLO===null?"Not reachable":fmt(MLO)}</span><span class="s">${MLO===null?"Opening balance or year-1 replacements prevent it":"Stricter timing test"+perLot(MLO)}</span></div>
-   <div class="kpi"><span class="k">Entered plan: lowest year-end balance</span><span class="v ${lowestYE.bal<0?"neg":""}">${fmt(lowestYE.bal)}</span><span class="s">${lowestYE.year} · ${firstShort?"first below minimum at year-end "+firstShort.year+(firstNeg?"; unfunded shortfall from "+firstNeg.year:""):"stays above the minimum at every year-end"}</span></div>
-   <div class="kpi"><span class="k">Entered plan: smallest margin above minimum</span><span class="v ${tight.bal<tight.floor?"neg":""}">${fmt(tight.bal-tight.floor)}</span><span class="s">${tight.year}, against a ${fmt(tight.floor)} minimum</span></div>
-   <div class="kpi"><span class="k">30-year replacement spending</span><span class="v">${fmt(cur.reduce((s,d)=>s+d.exp,0))}</span><span class="s">Future dollars at ${R.infl}% cost growth</span></div>`;
+   <div class="kpi"><span class="k">Minimum contribution, year-end test</span><span class="v">${MYE===null?"Not reachable":fmt(MYE)}</span><span class="s">Year 1${perLot(MYE)}</span></div>
+   <div class="kpi"><span class="k">Minimum contribution, low-point test</span><span class="v">${MLO===null?"Not reachable":fmt(MLO)}</span><span class="s">${MLO===null?"Opening balance or year-1 replacements prevent it":"Stricter timing test"+perLot(MLO)}</span></div>
+   <div class="kpi"><span class="k">Entered plan (${fmt(R.contrib)}/yr): lowest balance</span><span class="v ${lowestYE.bal<0?"neg":""}">${fmt(lowestYE.bal)}</span><span class="s">${lowestYE.year} · ${firstShort?"below minimum from "+firstShort.year+(firstNeg?"; shortfall from "+firstNeg.year:""):"stays above the minimum"}</span></div>`;
   const lab=R.basis==="yearend"?"Year-end minimum plan":"Low-point minimum plan";
-  $("rLegend").innerHTML=`<span><i style="background:var(--s1)"></i>${lab}${shownMin!==null?" ("+fmt(shownMin)+" in year 1)":" (not reachable)"}</span><span><i style="background:var(--s2)"></i>Entered plan (${fmt(R.contrib)} in year 1)</span>`;
-  drawChart(cur,shown,lab);
-  const c=(v,f)=>`<td class="num ${v<f?"neg":""}">${fmt(v)}</td>`;
-  $("rTable").innerHTML=`<table style="min-width:900px"><thead><tr><th>Year</th><th class="r">Replacements</th><th class="r">Minimum</th><th class="r">Entered: low point*</th><th class="r">Entered: year-end</th><th class="r">Year-end plan: low point*</th><th class="r">Year-end plan: year-end</th><th class="r">Low-point plan: year-end</th></tr></thead><tbody>${
-    cur.map((d,k)=>`<tr><td class="num" style="text-align:left">${d.year}</td><td class="num">${fmt(d.exp)}</td><td class="num">${fmt(d.floor)}</td>${c(d.low,d.floor)}${c(d.bal,d.floor)}${ye?c(ye[k].low,d.floor)+c(ye[k].bal,d.floor):"<td>—</td><td>—</td>"}${lp?c(lp[k].bal,d.floor):"<td>—</td>"}</tr>`).join("")}</tbody></table><p class="note">*Low point: the year's replacements paid from the opening balance before that year's contributions and interest arrive. Red marks a value below the minimum.</p>`;
+  $("rLegend").innerHTML=`<span><i style="background:var(--s1)"></i>${lab}${shownMin!==null?" ("+fmt(shownMin)+")":""}</span><span><i style="background:var(--s2)"></i>Entered plan (${fmt(R.contrib)})</span><span><i style="background:var(--bad)"></i>Minimum</span>`;
+  drawReserveChart(cur,shown,lab);
+  const c=(v,f)=>`<td class="r num ${v<f?"neg":""}">${fmt(v)}</td>`;
+  $("rTable").innerHTML=`<table style="min-width:860px"><thead><tr><th>Year</th><th class="r">Replacements</th><th class="r">Minimum</th><th class="r">Entered: low point*</th><th class="r">Entered: year-end</th><th class="r">Year-end plan: low point*</th><th class="r">Year-end plan: year-end</th><th class="r">Low-point plan: year-end</th></tr></thead><tbody>${
+    cur.map((d,k)=>`<tr><td class="num">${d.year}</td><td class="r num">${fmt(d.exp)}</td><td class="r num">${fmt(d.floor)}</td>${c(d.low,d.floor)}${c(d.bal,d.floor)}${ye?c(ye[k].low,d.floor)+c(ye[k].bal,d.floor):"<td>—</td><td>—</td>"}${lp?c(lp[k].bal,d.floor):"<td>—</td>"}</tr>`).join("")}</tbody></table><p class="note" style="margin-top:8px">*Low point: the year's replacements paid before that year's contributions and interest arrive. Red marks a value below the minimum.</p>`;
 }
-function drawChart(cur,rec,lab){
-  const W=760,H=300,P={l:64,r:14,t:14,b:30};
-  const vals=cur.concat(rec).flatMap(d=>[d.bal,d.floor]).concat([0]);
-  let lo=Math.min(...vals),hi=Math.max(...vals);
-  const step=niceStep((hi-lo)/5);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi===lo)hi=lo+step;
-  const x=y=>P.l+(y-1)/29*(W-P.l-P.r), yv=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
+function drawReserveChart(cur,rec,lab){
+  const W=760,H=290,P={l:58,r:12,t:14,b:28};
+  const D=domain(cur.concat(rec).flatMap(d=>[d.bal,d.floor]));
+  const x=y=>P.l+(y-1)/29*(W-P.l-P.r),yv=v=>P.t+(D.hi-v)/(D.hi-D.lo)*(H-P.t-P.b);
   const path=(p,k="bal")=>p.map((d,j)=>(j?"L":"M")+x(d.y).toFixed(1)+" "+yv(d[k]).toFixed(1)).join("");
-  let grid="";for(let v=lo;v<=hi+1e-6;v+=step){grid+=`<line x1="${P.l}" x2="${W-P.r}" y1="${yv(v)}" y2="${yv(v)}" stroke="${v===0?"var(--muted)":"var(--line)"}" stroke-width="1"/><text x="${P.l-8}" y="${yv(v)+4}" text-anchor="end">${axisFmt(v)}</text>`}
-  let xt="";[1,5,10,15,20,25,30].forEach(y=>xt+=`<text x="${x(y)}" y="${H-8}" text-anchor="middle">${+S.res.year+y-1}</text>`);
-  const last=cur[cur.length-1];
-  $("rChart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="30-year year-end reserve balance under the entered plan and the ${lab.toLowerCase()}">
-    ${grid}${xt}
+  let g="";for(let v=D.lo;v<=D.hi+1e-6;v+=D.step)g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${yv(v)}" y2="${yv(v)}" stroke="${v===0?"var(--muted)":"var(--line)"}"/><text x="${P.l-8}" y="${yv(v)+4}" text-anchor="end">${axisFmt(v)}</text>`;
+  const xt=[1,5,10,15,20,25,30].map(y=>`<text x="${x(y)}" y="${H-8}" text-anchor="middle">${+S.res.year+y-1}</text>`).join("");
+  const box=$("rChart");
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="30-year year-end reserve balance under the entered plan and the ${lab.toLowerCase()}">${g}${xt}
     <path d="${path(cur,"floor")}" fill="none" stroke="var(--bad)" stroke-dasharray="4 4" stroke-width="1"/>
-    <text x="${W-P.r}" y="${yv(last.floor)-6}" text-anchor="end" style="fill:var(--bad)">Minimum</text>
     <path d="${path(cur)}" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/>
     <path d="${path(rec)}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>
-    <g id="hov" style="display:none"><line id="hx" y1="${P.t}" y2="${H-P.b}" stroke="var(--muted)" stroke-width="1"/>
-      <circle id="h1" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle id="h2" r="4.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
-    <rect id="hit" x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}" fill="transparent"/>
-  </svg><div class="tip" id="tip" hidden></div>`;
-  const svg=$("rChart").querySelector("svg"),hit=$("hit"),tip=$("tip");
-  const move=ev=>{
-    const t=ev.touches?ev.touches[0]:ev,pt=svg.createSVGPoint();pt.x=t.clientX;pt.y=t.clientY;
-    const sp=pt.matrixTransform(svg.getScreenCTM().inverse());
-    const y=clamp(Math.round((sp.x-P.l)/(W-P.l-P.r)*29+1),1,30),a=rec[y-1],b=cur[y-1];
+    <g id="hov" style="display:none"><line id="hx" y1="${P.t}" y2="${H-P.b}" stroke="var(--muted)"/><circle id="h1" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/><circle id="h2" r="4.5" fill="var(--s2)" stroke="var(--surface)" stroke-width="2"/></g>
+    <rect id="hit" x="${P.l}" y="0" width="${W-P.l-P.r}" height="${H}" fill="transparent"/></svg>`;
+  const svg=box.querySelector("svg"),hit=$("hit");
+  const move=ev=>{const t=ev.touches?ev.touches[0]:ev,pt=svg.createSVGPoint();pt.x=t.clientX;pt.y=t.clientY;
+    const sp=pt.matrixTransform(svg.getScreenCTM().inverse());const y=clamp(Math.round((sp.x-P.l)/(W-P.l-P.r)*29+1),1,30),a=rec[y-1],b=cur[y-1];
     $("hov").style.display="";$("hx").setAttribute("x1",x(y));$("hx").setAttribute("x2",x(y));
     $("h1").setAttribute("cx",x(y));$("h1").setAttribute("cy",yv(a.bal));$("h2").setAttribute("cx",x(y));$("h2").setAttribute("cy",yv(b.bal));
-    tip.innerHTML=`<b>${a.year} year-end</b><div class="row"><span><i class="sw" style="background:var(--s1)"></i>${lab}</span><span>${fmt(a.bal)}</span></div><div class="row"><span><i class="sw" style="background:var(--s2)"></i>Entered plan</span><span>${fmt(b.bal)}</span></div><div class="row" style="color:var(--muted)"><span>Replacements</span><span>${fmt(a.exp)}</span></div>`;
-    tip.hidden=false;const box=$("rChart").getBoundingClientRect(),px=x(y)/W*box.width;
-    tip.style.left=clamp(px-100,0,Math.max(box.width-220,0))+"px";tip.style.top="0px";
-  };
-  const out=()=>{$("hov").style.display="none";tip.hidden=true};
-  hit.addEventListener("mousemove",move);hit.addEventListener("touchstart",move,{passive:true});hit.addEventListener("touchmove",move,{passive:true});
-  hit.addEventListener("mouseleave",out);hit.addEventListener("touchend",out);
+    showTip(`<b>${a.year} year-end</b><div class="row"><span><i class="sw" style="background:var(--s1)"></i>${lab}</span><span>${fmt(a.bal)}</span></div><div class="row"><span><i class="sw" style="background:var(--s2)"></i>Entered plan</span><span>${fmt(b.bal)}</span></div><div class="row" style="color:var(--muted)"><span>Replacements</span><span>${fmt(a.exp)}</span></div>`,ev,svg)};
+  const out=()=>{$("hov").style.display="none";hideTip()};
+  hit.addEventListener("mousemove",move);hit.addEventListener("touchstart",move,{passive:true});hit.addEventListener("touchmove",move,{passive:true});hit.addEventListener("mouseleave",out);hit.addEventListener("touchend",out);
 }
-function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(Math.max(r,1)))),n=r/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
-function axisFmt(v){const a=Math.abs(v),s=v<0?"−$":"$";return a>=1e6?s+(a/1e6).toFixed(1)+"M":a>=1e3?s+Math.round(a/1e3)+"k":s+Math.round(a)}
 
-/* ---------- Calculation tests (synthetic data) ---------- */
-function baseState(){return{asof:"2026-06-30",growth:3.5,mat:250,lots:100,cash:50000,ar:10000,revCash:100,intCash:0,liabCash:0,refunds:0,xfer:0,cd:80000,lines:[],
+/* ================= Data tab ================= */
+function reconcile(){
+  const byId=new Map(S.lines.filter(l=>l.id).map(l=>[l.id,l]));
+  const missing=S.source.filter(s=>!byId.has(s.id));
+  const added=S.lines.filter(l=>!l.id||!S.source.some(s=>s.id===l.id));
+  const changed=[];
+  S.source.forEach(s=>{const l=byId.get(s.id);if(!l)return;const f=[];if(!agree(+l.b,s.b))f.push(`budget ${fmt(s.b)} → ${fmt(l.b)}`);if(!agree(+l.a,s.a))f.push(`actual ${fmt(s.a,1)} → ${fmt(l.a,1)}`);if(f.length)changed.push({s,f})});
+  return{missing,added,changed};
+}
+function renderRecon(){
+  const T=totals(),R=reconcile(),E=S.expected;
+  $("reconIntro").textContent=`Checks against ${S.sourceName?"the uploaded file ("+S.sourceName+")":SOURCE_LABEL}. The source check compares every line's budget and actual with an unchangeable copy of the source. Forecast agreement compares forecasts and proposals with the source's estimates; agreement is an import check, not evidence that the forecasts are accurate.`;
+  const card=(k,a,b,c)=>{const ok=agree(a,b);return `<div><span>${k}<br><span class="note num">${fmt(a,c)} vs ${fmt(b,c)}</span></span><span class="pill ${ok?"good":"warn"}">${ok?"Agrees":"Differs by "+fmt(a-b,c)}</span></div>`};
+  const lineOk=!R.missing.length&&!R.added.length&&!R.changed.length;
+  $("reconSrc").innerHTML=card("Actual income to date",T.rA,E.ytdInc,1)+card("Actual expenses to date",T.eA,E.ytdExp,1)+
+    `<div><span>Line-by-line budgets and actuals<br><span class="note">${S.source.length} source lines · ${R.changed.length} changed · ${R.missing.length} missing · ${R.added.length} added</span></span><span class="pill ${lineOk?"good":"warn"}">${lineOk?"Agrees":"Differs"}</span></div>`+
+    (lineOk?"":`<div style="grid-column:1/-1;display:block"><span class="note" style="max-width:none">${[...R.changed.map(c=>`<b>${esc(c.s.n)}</b>: ${c.f.join("; ")}`),...R.missing.map(s=>`<b>${esc(s.n)}</b>: missing`),...R.added.map(l=>`<b>${esc(l.n)}</b>: not in source`)].join("<br>")}</span></div>`);
+  $("recon").innerHTML=card("2026 forecast income",T.rF,E.inc)+card("2026 forecast expenses",T.eF,E.exp)+card("2027 proposed income",T.rP,E.pInc)+card("2027 proposed expenses",T.eP,E.pExp);
+  const byId=new Map(S.lines.filter(l=>l.id).map(l=>[l.id,l]));let diffs=0;
+  const rows=S.source.map(s=>{const l=byId.get(s.id);if(!l){diffs++;return `<tr><td>${esc(s.n)}</td><td class="r num">—</td><td class="r num">—</td><td><span class="pill warn">Missing</span></td></tr>`}
+    const sf=forecast(s),F=forecast(l),ok=agree(F,sf);if(!ok)diffs++;
+    return `<tr><td>${esc(s.n)}</td><td class="r num">${fmt(sf)}</td><td class="r num">${fmt(F)}</td><td><span class="pill ${ok?"good":"warn"}">${ok?"Agrees":"Differs"}</span></td></tr>`}).join("");
+  $("reconLines").innerHTML=`<p class="note">${diffs?diffs+" line(s) differ from the source because a method, amount, or line changed.":"Every line agrees with the source's forecast."}</p><table style="min-width:520px;margin-top:8px"><thead><tr><th>Line item</th><th class="r">Source forecast</th><th class="r">Ledgerline forecast</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const d=new Date(S.asof+"T12:00:00");$("elapsedEx").textContent=isNaN(d)?"":`${d.toLocaleDateString("en-US",{month:"long",day:"numeric"})} is ${(elapsed()*100).toFixed(1)}% of the year`;
+}
+
+/* ================= Calculation tests (synthetic data) ================= */
+function baseState(){return{asof:"2026-06-30",growth:3.5,mat:250,lots:100,cash:50000,ar:10000,revCash:100,intCash:0,liabCash:0,refunds:0,xfer:0,cd:80000,lines:[],source:[],
   res:{start:20000,contrib:10000,grow:3,rate:2,infl:3,floor:5000,index:false,year:2027,costYear:2026,valYear:2027,basis:"low",comps:[{n:"Roof",c:30000,l:20,next:2030},{n:"Pool",c:40000,l:12,next:2034}]}}}
 const TESTS=[
  ["Annual insurance paid once","Forecast includes one payment, not annualized again",()=>withState(baseState(),()=>forecast({t:"exp",b:12000,a:12000,m:"sched",f:12000})===12000)],
@@ -654,59 +1021,99 @@ const TESTS=[
  ["Receivable collection 0% → 100%","Cash rises by the receivable amount; revenue unchanged",()=>withState(baseState(),()=>{S.lines=[{n:"Dues",t:"rev",b:1000,a:600,m:"est",f:1000}];const r0=totals().rF,a=bridge(0),b=bridge(1);return agree(b.end-a.end,S.ar)&&totals().rF===r0})],
  ["Transfer from operating to reserves","Operating falls, reserves rise, combined unchanged",()=>withState(baseState(),()=>{const a=bridge(.5);S.xfer=7000;const b=bridge(.5);return agree(a.end-b.end,7000)&&agree(b.reserve-a.reserve,7000)&&agree(a.combined,b.combined)})],
  ["Forecast below recorded expense","$8,000 recorded, $5,000 forecast: no $3,000 cash refund; line flagged",()=>withState(baseState(),()=>{S.lines=[{n:"Repairs",t:"exp",b:6000,a:8000,m:"est",f:5000}];const b=bridge(0);return agree(b.pay,0)&&agree(b.end,S.cash)&&status(S.lines[0]).label==="Forecast below recorded"})],
- ["Future assessment discounts","$10,000 future gross and −$1,000 future discounts, 100% collected → $9,000 cash",()=>withState(baseState(),()=>{S.lines=[{n:"Gross",t:"rev",b:10000,a:0,m:"est",f:10000,assess:true},{n:"Disc",t:"rev",b:0,a:0,m:"est",f:-1000,contra:true}];const b=bridge(0);return agree(b.revIn,9000)})],
+ ["Future assessment discounts","$10,000 future gross and −$1,000 future discounts, 100% collected → $9,000 cash",()=>withState(baseState(),()=>{S.lines=[{n:"Gross",t:"rev",b:10000,a:0,m:"est",f:10000,assess:true},{n:"Disc",t:"rev",b:0,a:0,m:"est",f:-1000,contra:true}];return agree(bridge(0).revIn,9000)})],
  ["Recorded discounts not deducted twice","Discounts already recorded do not reduce future collections again",()=>withState(baseState(),()=>{S.lines=[{n:"Gross",t:"rev",b:10000,a:10000,m:"full",assess:true},{n:"Disc",t:"rev",b:0,a:-1000,m:"full",contra:true}];return agree(bridge(0).revIn,0)})],
- ["Offsetting source edits","+$100 on one actual and −$100 on another are both caught",()=>withState(structuredClone(CASE),()=>{const e=S.lines.filter(l=>l.t==="exp");e[1].a+=100;e[2].a-=100;return reconcile().changed.length===2})],
+ ["Offsetting source edits","+$100 on one actual and −$100 on another are both caught",()=>withState(fresh(),()=>{const e=S.lines.filter(l=>l.t==="exp");e[1].a+=100;e[2].a-=100;return reconcile().changed.length===2})],
  ["Higher reserve contribution","Future balances never decrease",()=>withState(baseState(),()=>{const a=project(10000),b=project(11000);return a.every((d,k)=>b[k].bal>=d.bal)})],
  ["Contribution just below the year-end minimum","Breaches the floor at a year-end",()=>withState(baseState(),()=>{const m=minContribution("yearend");return m===0||(m!==null&&project(m-100).some(d=>d.bal<d.floor)&&meets(project(m),"yearend"))})],
  ["Low-point minimum","Passes the replacement-first test; $100 less fails it",()=>withState(baseState(),()=>{const m=minContribution("low");return m===0||(m!==null&&meets(project(m),"low")&&!meets(project(m-100),"low"))})],
  ["Replacement before contributions arrive","Low-point shortfall shows even if year-end is positive",()=>withState(baseState(),()=>{S.res.start=20000;S.res.costYear=2027;S.res.comps=[{n:"Big",c:30000,l:30,next:2027}];const d=project(15000)[0];return d.bal>0&&d.low<0})],
- ["Fully funded uses valuation year","Valuation 2027, quote 2020, 0% inflation, replaced 2030, 10-yr life, $100,000 → $70,000",()=>withState(baseState(),()=>{S.res.valYear=2027;S.res.costYear=2020;S.res.infl=0;return agree(fullyFunded({c:100000,l:10,next:2030}),70000)})],
  ["Fractional replacement year","$100,000 component, 10-yr life, next year 2030.5: calculation is blocked, not run with zero spending",()=>withState(baseState(),()=>{S.res.comps=[{n:"Roof",c:100000,l:10,next:2030.5}];return reserveIssues().length===1&&project(10000)===null&&minContribution("low")===null})],
  ["Invalid useful life","A life of 0 or 7.5 years blocks the calculation",()=>withState(baseState(),()=>{S.res.comps=[{n:"A",c:1000,l:0,next:2030}];const a=project(1000)===null;S.res.comps=[{n:"B",c:1000,l:7.5,next:2030}];return a&&project(1000)===null})],
- ["No funding benchmark","Fully funded balance of zero shows N/A, not 0% weak",()=>withState(baseState(),()=>{S.res.valYear=2027;S.res.comps=[{n:"New",c:50000,l:10,next:2037}];const p=pfInfo();return p.pf===null&&/N\/A/.test(p.band[1])})]
+ ["Fully funded uses valuation year","Valuation 2027, quote 2020, 0% inflation, replaced 2030, 10-yr life, $100,000 → $70,000",()=>withState(baseState(),()=>{S.res.valYear=2027;S.res.costYear=2020;S.res.infl=0;return agree(fullyFunded({c:100000,l:10,next:2030}),70000)})],
+ ["No funding benchmark","Fully funded balance of zero shows N/A, not 0% weak",()=>withState(baseState(),()=>{S.res.valYear=2027;S.res.comps=[{n:"New",c:50000,l:10,next:2037}];const p=pfInfo();return p.pf===null&&/N\/A/.test(p.band[1])})],
+ ["Monthly actuals add up","Monthly figures of $100, $250.50, and blanks give an actual to date of $350.50",()=>{const l={mo:[100,250.5,null,"",null,null,null,null,null,null,null,null]};syncA(l);return agree(l.a,350.5)}],
+ ["Higher collections never lower cash","Cash at 0%, 25%, 50%, 75%, 100% collected never decreases",()=>withState(baseState(),()=>{S.lines=[{n:"Dues",t:"rev",b:1000,a:600,m:"est",f:1000},{n:"Repairs",t:"exp",b:900,a:300,m:"run"}];const v=[0,.25,.5,.75,1].map(x=>bridge(x).end);return v.every((x,i)=>i===0||x>=v[i-1])})],
+ ["Sensitivity uses the same model","The receivables bar's ends equal cash at 0% and 100% collected",()=>withState(baseState(),()=>{S.lines=[{n:"Repairs",t:"exp",b:900,a:300,m:"run"}];const r=tornadoSpec("cash").rows[0];return agree(r.low,bridge(0).end)&&agree(r.high,bridge(1).end)})],
+ ["2027 expenses 10% higher","Surplus falls by exactly 10% of proposed expenses",()=>withState(baseState(),()=>{S.lines=[{n:"Dues",t:"rev",b:1000,a:1000,m:"full",p:20000,assess:true},{n:"Repairs",t:"exp",b:900,a:300,m:"run",p:8000}];return agree(surplus27({})-surplus27({exp27:.1}),800)})],
+ ["Higher reserve costs","A 20% rise in replacement costs never lowers the minimum contribution",()=>withState(baseState(),()=>{const a=reserveMin({}),b=reserveMin({resCost:.2});return a!==null&&b!==null&&b>=a})],
+ ["Spreadsheet import, monthly","Finds the header, sections, months, $ and (negative) formats; skips totals",()=>{const r=parseRows([["POA budget"],["Line item","Budget","Jan","Feb","Mar","Note"],["Revenue"],["Dues","$12,000","12,000","",""],["Early-pay discount","","(300)","",""],["Total revenue","12000","11700"],["Expenses"],["Electric","1,200","95.10","104.90","","Utility"]]);
+   if(r.error)return false;const [d,disc,e]=r.lines;return r.lines.length===3&&r.monthly&&r.lastMonth===1&&d.t==="rev"&&d.assess&&agree(d.a,12000)&&disc.contra&&agree(disc.a,-300)&&e.t==="exp"&&agree(e.a,200)&&e.b===1200&&e.note==="Utility"}],
+ ["Spreadsheet import, year to date","Works with an \"Actual to date\" column instead of months",()=>{const r=parseRows([["Account","Type","Annual budget","Actual YTD","2027 proposed"],["Landscaping","Expense","3000","839.95","3000"],["Late fees","Income","0","562",""]]);
+   return !r.error&&!r.monthly&&r.lines.length===2&&agree(r.lines[0].a,839.95)&&r.lines[0].p===3000&&r.lines[1].t==="rev"&&!r.lines[0].mo}]
 ];
 function renderTests(){let pass=0;
   $("tests").innerHTML=TESTS.map(([n,exp,fn])=>{let ok=false;try{ok=!!fn()}catch(e){ok=false}if(ok)pass++;return `<tr><td>${n}</td><td class="note" style="max-width:none">${exp}</td><td><span class="pill ${ok?"good":"bad"}">${ok?"Pass":"Fail"}</span></td></tr>`}).join("");
   const t=$("testSummary");t.className="pill "+(pass===TESTS.length?"good":"bad");t.textContent=`${pass} of ${TESTS.length} passing`;
 }
 
-/* ---------- Wiring ---------- */
-function keepFocus(fn){const f=document.activeElement?.id;fn();if(f&&$(f)&&document.activeElement?.id!==f)$(f).focus()}
-function renderAll(){keepFocus(()=>{renderRows();renderComps()});renderStatic();renderKpis();renderRecon();renderFindings();renderBridge();renderProposal();renderReserve();caseTag();save()}
-function readNum(el){const v=parseFloat(el.value);const bad=el.value!==""&&!isFinite(v);el.toggleAttribute("aria-invalid",bad);return isFinite(v)?v:0}
+/* ================= Wiring ================= */
+function keepFocus(fn){const f=document.activeElement?.id;const ss=document.activeElement?.selectionStart;fn();if(f&&$(f)&&document.activeElement?.id!==f){const el=$(f);el.focus();try{if(ss!=null&&el.setSelectionRange&&el.type==="text")el.setSelectionRange(ss,ss)}catch(e){}}}
+function renderAll(){
+  caseTag();renderOverview();keepFocus(()=>{renderRows();renderComps()});renderProposal();
+  renderTornado();renderScenario();renderReserve();renderRecon();save();
+}
+function setTab(t,focus){
+  if(!["overview","budget","whatif","reserves","data"].includes(t))t="overview";UI.tab=t;
+  document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.tab===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;if(on&&focus)b.focus()});
+  document.querySelectorAll(".pane").forEach(p=>p.hidden=p.id!=="p-"+t);
+  try{history.replaceState(null,"","#"+t)}catch(e){}hideTip();
+}
+function readNum(el){const v=parseFloat(el.value);el.toggleAttribute("aria-invalid",el.value!==""&&!isFinite(v));return isFinite(v)?v:0}
 
 document.addEventListener("input",e=>{
   const el=e.target;
-  if(el.closest("#comps")){const i=+el.closest("tr").dataset.c,k=el.dataset.k,c=S.res.comps[i];
-    if(k==="n")c.n=el.value;else{let v=readNum(el);c[k]=el.value===""?"":v}
+  if(el.type==="range"){renderScenario();return}
+  if(el.closest("tr.detail")){const l=S.lines.find(x=>x.id===UI.open);if(!l)return;const k=el.dataset.k;
+    if(k==="note"){l.note=el.value;save();return}
+    if(k==="n"){l.n=el.value;renderAll();return}
+    if(k==="m"){l.m=el.value;if((l.m==="sched"||l.m==="est")&&num(l.f)===null)l.f=Math.round(forecast({...l,m:"run"}))}
+    else if(/^m\d+$/.test(k)){l.mo[+k.slice(1)]=el.value===""?null:readNum(el);syncA(l)}
+    else if(k==="p"||k==="f")l[k]=el.value===""?null:readNum(el);
+    else l[k]=readNum(el);
     renderAll();return}
+  if(el.closest("#comps")){const i=+el.closest("tr").dataset.c,k=el.dataset.k,c=S.res.comps[i];
+    if(k==="n")c.n=el.value;else c[k]=el.value===""?"":readNum(el);renderAll();return}
   if(RSET[el.id]){const v=readNum(el);S.res[RSET[el.id]]=el.value===""?"":v;if(["rYear","rCostYear","rValYear"].includes(el.id))el.toggleAttribute("aria-invalid",!isYear(S.res[RSET[el.id]]));renderAll();return}
   if(el.id==="rIndex"){S.res.index=el.checked;renderAll();return}
   if(el.id==="rBasis"){S.res.basis=el.value;renderAll();return}
   if(el.id==="anon"){S.anon=el.checked;renderAll();return}
-  if(el.closest("#rows")){const i=+el.closest("tr").dataset.i,k=el.dataset.k,l=S.lines[i];
-    if(k==="n"||k==="note"){l[k]=el.value;save();if(k==="n")renderFindings();return}
-    if(k==="m"){l.m=el.value;if((l.m==="sched"||l.m==="est")&&num(l.f)===null)l.f=Math.round(forecast({...l,m:"run"}))}
-    else if(k==="p"||k==="f")l[k]=el.value===""?null:readNum(el);
-    else l[k]=readNum(el);
-    renderAll();return}
   if(SETUP.includes(el.id)){
     if(["name","asof"].includes(el.id))S[el.id]=el.value;
-    else{let v=readNum(el);if(PCTS.includes(el.id)){el.toggleAttribute("aria-invalid",v<0||v>100);v=clamp(v,0,100)}if(el.id==="lots"){el.toggleAttribute("aria-invalid",!(Number.isInteger(v)&&v>=1))}S[el.id]=v}
+    else{let v=readNum(el);if(el.id==="revCash"){el.toggleAttribute("aria-invalid",v<0||v>100);v=clamp(v,0,100)}if(el.id==="lots")el.toggleAttribute("aria-invalid",!(Number.isInteger(v)&&v>=1));S[el.id]=v}
     renderAll()}
 });
 document.addEventListener("click",e=>{
-  const d=e.target.closest("[data-del]");if(d){S.lines.splice(+d.dataset.del,1);renderAll();return}
+  const tab=e.target.closest(".tab");if(tab){setTab(tab.dataset.tab);return}
+  const go=e.target.closest("[data-go]");if(go){setTab(go.dataset.go);window.scrollTo({top:0});return}
+  const f=e.target.closest("#filterSeg button");if(f){UI.filter=f.dataset.f;document.querySelectorAll("#filterSeg button").forEach(b=>b.setAttribute("aria-pressed",b===f));renderRows();return}
+  const m=e.target.closest("#metricSeg button");if(m){UI.metric=m.dataset.m;document.querySelectorAll("#metricSeg button").forEach(b=>b.setAttribute("aria-pressed",b===m));renderTornado();return}
+  const d=e.target.closest("[data-del]");if(d){const l=S.lines[+d.dataset.del];S.lines.splice(+d.dataset.del,1);if(l&&l.id===UI.open)UI.open=null;renderAll();return}
+  const row=e.target.closest("tr.line");if(row){const l=S.lines[+row.dataset.i];UI.open=UI.open===l.id?null:l.id;renderRows();return}
   const cd=e.target.closest("[data-cdel]");if(cd){S.res.comps.splice(+cd.dataset.cdel,1);renderAll();return}
-  const add=t=>{S.lines.push({n:t==="exp"?"New expense":"New revenue",t,b:0,a:0,m:"run",f:null,p:null,note:""});renderAll();$("n"+(S.lines.length-1)).select()};
+  const add=t=>{const id="N"+Date.now().toString(36);const l={id,n:t==="exp"?"New expense":"New revenue",t,b:0,a:0,m:"run",f:null,p:null,note:""};if(hasMonthly()){l.mo=MONTHS.map((_,k)=>k<monthsReported()?0:null)}S.lines.push(l);UI.open=id;UI.filter="all";document.querySelectorAll("#filterSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f==="all"));renderAll();const n=$("d-n");if(n){n.focus();n.select()}};
   if(e.target.id==="addExp")add("exp");
   if(e.target.id==="addRev")add("rev");
-  if(e.target.id==="reset"){S=structuredClone(CASE);renderSetup();renderResSetup();renderAll();return}
   if(e.target.id==="fillProp"){S.lines.forEach(l=>{if(num(l.p)===null)l.p=proposed(l)});renderAll()}
-  if(e.target.id==="addComp"){S.res.comps.push({n:"New component",c:0,l:10,next:+S.res.year+4});renderAll();$("cn"+(S.res.comps.length-1)).select()}
+  if(e.target.id==="addComp"){S.res.comps.push({n:"New component",c:0,l:10,next:+S.res.year+4});renderAll()}
+  if(e.target.id==="resetScn"){SLIDERS.forEach(s=>$(s.id).value=s.val);renderScenario()}
+  if(e.target.id==="reset"){S=fresh();UI.open=null;renderSetup();renderAll();$("upMsg").className="status";$("upMsg").textContent="Sample data restored."}
+  if(e.target.id==="pickFile")$("file").click();
+  if(e.target.id==="getTemplate")downloadTemplate();
 });
-S=load();renderSetup();renderResSetup();renderAll();renderTests();
+document.addEventListener("keydown",e=>{
+  const row=e.target.closest&&e.target.closest("tr.line");if(row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();row.click();return}
+  const tab=e.target.closest&&e.target.closest(".tab");if(tab&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){const tabs=[...document.querySelectorAll(".tab")],i=tabs.indexOf(tab),n=tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length];setTab(n.dataset.tab,true)}
+});
+$("file").addEventListener("change",e=>{const f=e.target.files[0];if(f)importFile(f);e.target.value=""});
+const drop=$("drop");
+["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)importFile(f)});
+window.addEventListener("scroll",hideTip,{passive:true});
+
+S=load();buildSliders();renderSetup();renderAll();renderTests();
+setTab((location.hash||"").slice(1)||"overview");
 
 </script>
 </body>

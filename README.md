@@ -1,6 +1,6 @@
 # Ledgerline
 
-A budget analyzer for property owners associations. It forecasts each budget line with its own method, checks the figures against the source records, turns the accounting forecast into year-end cash scenarios, drafts next year's budget, and models reserve funding over 30 years.
+A budget analyzer for property owners associations. It forecasts each budget line with its own method, tracks actuals month by month, tests which assumptions move the results most, turns the accounting forecast into year-end cash scenarios, drafts next year's budget, and models reserve funding over 30 years. You can load your own budget from Excel or CSV.
 
 **Live demo:** https://real-kenneth.github.io/ledgerline/
 
@@ -16,18 +16,21 @@ I built an Excel budget model for a residential property owners association and 
 
 ## What it does
 
-| Section | What it shows |
+The page has five tabs, so the answer comes first and the detail is one click away.
+
+| Tab | What it shows |
 | --- | --- |
-| Budget, actual, and forecast | Each line forecast by run rate, full-year amount recognized, scheduled payment, or estimate with a written basis. Flags over-budget, unbudgeted, and projected-underspend lines above a materiality threshold. |
-| Agreement with source records | Line-by-line check of every budget and actual against an unchangeable copy of the source, plus forecast agreement with the source's estimates. |
-| Operating-cash scenarios | Year-end cash at 0%, 50%, and 100% of receivables collected, with every assumption shown beside the result. |
-| Preliminary next-year budget | Editable proposed amounts with notes, totals, surplus before and after interest, and largest changes. |
-| Reserve funding model | 30-year pooled cash flow on illustrative data. Reports the minimum year-1 contribution that meets year-end balances and a stricter replacement-first low point, plus percent funded. |
-| Calculation tests | 17 automated tests run on synthetic data each time the page loads. |
+| Overview | The forecast surplus, year-end cash range, and 2027 budget in four figures; the lines that need attention, ranked by dollar impact; and expenses by month against an even share of the budget. |
+| Budget | Every line with its budget, actual, forecast, and status. Select a line to see how it is forecast (run rate, full-year amount recognized, scheduled payment, or estimate), its running total against budget pace, its monthly actuals, and its 2027 amount. Also the preliminary 2027 budget. |
+| What-if | Sensitivity analysis: a tornado chart showing which assumptions move year-end cash, the 2027 surplus, or the reserve contribution most, plus sliders to build a combined scenario. Also the step-by-step year-end cash calculation. |
+| Reserves | 30-year pooled cash flow on illustrative data: the minimum year-1 contribution that meets year-end balances and a stricter replacement-first low point, plus percent funded. |
+| Data & settings | Upload an Excel or CSV budget (read in the browser, never sent anywhere), download a template, line-by-line checks against the source, 24 automated calculation tests, and the methods. |
 
 ## Methods and assumptions
 
 - **Share of year elapsed** is computed from the actuals cutoff date, not month-end.
+- **Monthly actuals** sum to each line's actual to date. The budget-pace line is an even share of the annual budget, a reference rather than a seasonal budget.
+- **Sensitivity analysis** changes one assumption at a time across a stated range while holding the rest at the base case. The ranges are illustrative choices, not probabilities.
 - **Status thresholds** (5% watch, 15% over, plus a dollar materiality threshold) are configurable management screens, not industry standards.
 - **Assessment discounts** are contra-revenue: they reduce revenue and never receive a favorable flag. Only discounts not yet recorded reduce future cash collections.
 - **Cash scenarios** remove only the remaining portion of bad-debt expense from payments and never treat a forecast below the recorded amount as a cash refund.
