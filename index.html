@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ledgerline | Financial Analysis and Budget Forecasting</title>
 <meta name="description" content="A financial analysis demo featuring budget forecasts, source reconciliation, and cash-flow scenarios using fictional association data.">
 <link rel="canonical" href="https://real-kenneth.github.io/ledgerline/">
@@ -725,7 +725,7 @@ function caseTag(){const t=$("caseTag");t.className="tag "+(DEMO?"demo":"real");
   const d=new Date(S.asof+"T12:00:00");
   $("metaLine").textContent=(S.sourceName?`Loaded from ${S.sourceName}. `:CASE_NOTE+" ")+(isNaN(d)?"":`Actuals through ${d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}.`)}
 const SETUP=["name","lots","asof","growth","mat","cash","ar","revCash","intCash","liabCash","refunds","xfer","cd"];
-function renderSetup(){SETUP.forEach(id=>$(id).value=S[id]);$("anon").checked=!!S.anon;$("anonWrap").hidden=DEMO;renderResSetup()}
+function renderSetup(){SETUP.forEach(id=>$(id).value=S[id]);$("anon").checked=!!S.anon;$("anonWrap").hidden=DEMO;$("getTemplate").hidden=!DEMO;renderResSetup()}
 function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(Math.max(r,1)))),n=r/p;return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*p}
 function axisFmt(v){const a=Math.abs(v),s=v<0?"−$":"$";return a>=1e6?s+(a/1e6).toFixed(1)+"M":a>=1e3?s+(a>=1e4?Math.round(a/1e3):+(a/1e3).toFixed(1))+"k":s+Math.round(a)}
 function domain(vals){let lo=Math.min(0,...vals),hi=Math.max(0,...vals);if(hi===lo)hi=lo+1;const step=niceStep((hi-lo)/4);return{lo:Math.floor(lo/step)*step,hi:Math.ceil(hi/step)*step,step}}
